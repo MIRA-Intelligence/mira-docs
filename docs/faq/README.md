@@ -1,8 +1,15 @@
 # FAQ
 
-遇到启动失败、连接异常、状态不同步等问题时，优先查看本节。
+**先看哪一步没成功。** 用桌面安装包时，先打开 **设置 → 连接**，不用为了排错另外安装命令行工具。
 
-> **快速入口**：`mira status` → 看 `~/.mira/logs/agent-service.log` → 确认实际项目目录并查看当前 Run 的 `module.json`；旧计划再查 `task_plan.json`。
+| 看到的情况 | 先看这里 |
+| --- | --- |
+| 不知道下载哪个包，或旧版提示引擎太旧 | [选安装包](../deployment/release-and-package.md#我该下载哪个桌面包) · [升级到 0.6.0](../deployment/release-and-package.md#upgrade) |
+| 引擎启动失败、一直未连接、提示令牌无效 | [检查本机、SSH、团队服务器或直连设置](./troubleshooting.md#1-ui-无法连接后端) |
+| 引擎已连接，但没出现欢迎窗口，或发消息报错 | [登录 Mira AI 或检查自己的模型](./troubleshooting.md#model-access) |
+| 找不到原来的项目、任务不动 | [确认工作区和任务状态](./troubleshooting.md#project-status) |
+| 实验已经结束，不能生成报告 | [确认并汇总实验](./troubleshooting.md#finish-experiment) |
+| 想向维护者求助 | [收集排错信息](./troubleshooting.md#report) |
 
-- [故障排查总览](./troubleshooting.md) — 连接、状态、输入与服务问题的定位顺序与解法
+更多问题见 [故障排查总览](./troubleshooting.md)。不要公开密码、登录码、令牌、完整配置或含个人数据的日志。
 

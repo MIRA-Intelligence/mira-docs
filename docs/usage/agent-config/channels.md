@@ -14,7 +14,7 @@ sidebar_position: 6
 
 | Channel | key | 鉴权 | 群组策略 | 流式输出 |
 | --- | --- | --- | --- | --- |
-| 桌面/浏览器 UI | `ui` | CORS 控制浏览器来源；不是用户鉴权 | — | ✅ |
+| 桌面/浏览器 UI | `ui` | 网关访问令牌；另检查浏览器来源 | — | ✅ |
 | Telegram | `telegram` | Bot Token | `open` / `mention` | ✅ |
 | WhatsApp | `whatsapp` | Bridge URL + Token | `open` / `mention` | — |
 | Discord | `discord` | Bot Token（OAuth 流） | — | — |
@@ -53,7 +53,7 @@ sidebar_position: 6
 
 ## UI（桌面 / 浏览器，`channels.ui`）
 
-`{{PROJECT_UI_NAME}}` 桌面应用和浏览器版前端连的就是这个 channel——通过 WebSocket 推消息、REST 拉项目数据。**不开它 UI 就连不上后端**，所以装完 mira 第一件事就是确认这一节配好。
+桌面版和浏览器都通过这个通道收发消息和读取项目数据。正常使用桌面整合包无需修改配置。自行部署时，可用下面的示例允许本机开发界面与桌面端访问：
 
 ```json
 {
@@ -61,7 +61,7 @@ sidebar_position: 6
     "ui": {
       "enabled": true,
       "allowFrom": ["*"],
-      "corsOrigins": ["*"]
+      "corsOrigins": ["file://", "http://localhost:5173", "http://127.0.0.1:5173"]
     }
   }
 }
@@ -71,28 +71,28 @@ sidebar_position: 6
 | --- | --- | --- |
 | `enabled` | `false` | 总开关。启动 gateway 会按 UI 启动逻辑处理启用状态；使用 `--no-ui` 可明确禁用，检查实际配置 |
 | `allowFrom` | `[]` | 允许连接的客户端 ID / 来源白名单。`["*"]` 放行全部；空列表拒绝消息发送者；不会为全部 REST 接口提供用户鉴权 |
-| `corsOrigins` | `["*"]` | CORS `Access-Control-Allow-Origin` 列表。`["*"]` 放行全部 origin（适合本机自用）；要锁死的话填 `["https://your-host"]` |
+| `corsOrigins` | 上例的三个来源 | 仅允许实际使用的浏览器来源。`["*"]` 会允许任意网站，不建议使用。 |
 
 ### Host / port 怎么定？
 
-UI channel 不绑自己的端口——它**复用 gateway 监听的 host:port**（默认 `0.0.0.0:18790`）。所以你看到的 UI 连接地址其实就是 gateway 地址：
+UI 通道使用网关的地址和端口，默认只监听本机：
 
 ```bash
-mira gateway                              # 0.0.0.0:18790
+mira gateway                              # 127.0.0.1:18790
 mira gateway --host 127.0.0.1 -p 28790    # 改 gateway，UI channel 跟着走
 ```
 
-UI 连远程后端的话，`gateway` 必须监听 `0.0.0.0`（不能只 `127.0.0.1`），且对应端口的防火墙要开。详见 [troubleshooting §1](../../faq/troubleshooting.md#1-ui-无法连接后端)。
+远程使用优先选桌面端的 **远程服务器（SSH）**，无需对外开放网关端口。要连接两台已经运行的引擎，用[组网](../ui/mesh.md)。如果只是连接失败，先看[故障排查](../../faq/troubleshooting.md#1-ui-无法连接后端)。
 
 ### 推荐配置
 
 | 场景 | `allowFrom` | `corsOrigins` |
 | --- | --- | --- |
-| 个人本机 / 只跑桌面 app | `["*"]` | `["*"]` |
+| 个人本机 / 只跑桌面 app | `["*"]` | 使用默认值 |
 | 团队远程共享一台 mira（受信内网） | `["*"]` | `["https://mira.team.lan"]` |
 | 公网暴露（不推荐，请优先走 Tailscale / VPN） | 具体 client ID 列表 | 具体 origin 列表 |
 
-> 远程共享场景请先把 `tools.restrictToWorkspace` 保持 `true`，并且把鉴权放在 gateway 前面（反向代理 / Tailscale ACL），UI channel 本身不做用户级身份校验。
+> `allowFrom` 不是登录机制。网关令牌控制的是整个引擎的访问，不隔离不同用户的文件。多人使用需要独立账户和工作区时，请看[自托管与团队部署](../../deployment/self-hosted.md)。
 
 ### 验收检查
 
@@ -104,7 +104,7 @@ mira gateway -v
 curl http://127.0.0.1:18790/api/health     # 应返回 200
 ```
 
-UI 客户端里把 API 地址填成 `http://<host>:18790/api`，WebSocket 地址填成 `ws://<host>:18790/ws`，连接指示灯转绿就 OK。
+健康检查不需要令牌，返回 200 只表示服务可达。手动接入时还需在界面配置正确的网关令牌，再用一条普通对话验证连接。
 
 ## Telegram（最简单）
 

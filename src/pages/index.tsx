@@ -20,7 +20,7 @@ function HomepageHero(): ReactNode {
         <div className={styles.heroBadge}>
           <span className={styles.heroBadgeDot} />
           <Translate id="homepage.hero.badge" description="Hero badge tagline">
-            为科学研究设计的 AI Agent
+            MIRA 0.6.0 正式版
           </Translate>
         </div>
         <Heading as="h1" className={styles.heroTitle}>
@@ -38,7 +38,7 @@ function HomepageHero(): ReactNode {
               id="homepage.hero.titleAccent"
               description="Accent phrase after the product name in hero title"
             >
-              {" · 让 Agent 服务于科研"}
+              你的 AI 科研助手
             </Translate>
           </span>
         </Heading>
@@ -47,14 +47,14 @@ function HomepageHero(): ReactNode {
             id="homepage.hero.subtitle.line1"
             description="Hero subtitle, first line"
           >
-            MIRA 是一个开源的项目级 AI 助手。把"研究 → 实验 → 报告"这条链路交给 Agent，从调研、实验或交付开始，审核执行方案，选择结果继续新的分支。
+            用 MIRA 读论文、核对数据、运行实验，再把结果整理成报告。
           </Translate>
           <br />
           <Translate
             id="homepage.hero.subtitle.line2"
             description="Hero subtitle, second line"
           >
-            配套专属桌面 UI、CLI、PyPI 包、Docker 自托管配置，飞书 / Slack / QQ 一并接入。
+            登录 Mira AI 就能开始，也可以使用自己的模型或连接实验室服务器。
           </Translate>
         </p>
         <div className={styles.heroCtas}>
@@ -68,10 +68,10 @@ function HomepageHero(): ReactNode {
           </Link>
           <Link
             className={clsx("button button--lg", styles.heroCtaSecondary)}
-            to="/docs"
+            to="/docs/updates"
           >
             <Translate id="homepage.hero.cta.docs" description="Read docs CTA button">
-              阅读文档
+              0.6.0 新功能图解
             </Translate>
           </Link>
           <Link
@@ -175,8 +175,8 @@ export default function Home(): ReactNode {
       <HomepageHero />
       <main>
         <HomepageStats />
-        <HomepageFeatures />
         <HomepageShowcase />
+        <HomepageFeatures />
       </main>
     </Layout>
   );

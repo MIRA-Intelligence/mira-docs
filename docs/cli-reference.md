@@ -12,7 +12,7 @@ sidebar_position: 3
 | `mira` | 日常使用：onboard、跑 agent、起 gateway、起 API | 所有人 |
 | `mira-engine` | 本地后台服务管理：装 / 起 / 停 / 看日志 / 升级 | 把 Mira 当系统服务跑的人 |
 
-> 全局选项：`-v` / `--version` 查看版本；`--help` 查看帮助。所有子命令都支持 `--help`。
+> 用 `mira --version` 查看版本；用 `mira --help` 或 `mira-engine --help` 查看各自的命令。下文以 0.6.0 为准。
 
 ## `mira` 总览
 
@@ -25,6 +25,7 @@ Usage: mira [OPTIONS] COMMAND [ARGS]...
 Commands:
   onboard   Initialize mira configuration and workspace.
   gateway   Start the mira gateway.
+  gateway-token  Print the UI gateway auth token.
   serve     Start OpenAI-compatible API server.
   agent     Interact with the general-purpose agent (no research orchestration).
   research  Interact with the research-flavoured agent (auto-mode, profiles, contracts).
@@ -33,6 +34,9 @@ Commands:
   models    Fetch and manage provider model lists.
   runtime   Manage the per-project Python runtime.
   workflow  Inspect and control modular Project workflows.
+  account   Manage your Mira account.
+  remote    Set up and manage the remote gateway.
+  mesh      Manage connections between Mira engines.
 ```
 
 > **`mira agent` vs `mira research`**：从 v0.3.0 起 agent loop 拆成两个：
@@ -62,18 +66,40 @@ mira onboard -w /tmp/work -c /tmp/cfg.json  # 指定 workspace 和 config
 启动后端服务（WebSocket + REST），UI 与 channel 都连这个端口。
 
 ```bash
-mira gateway                            # 默认 0.0.0.0:18790
+mira gateway                            # 默认 127.0.0.1:18790
 mira gateway -p 28790                   # 换端口
 mira gateway --host 127.0.0.1 -v        # 仅本机 + verbose 日志
 ```
 
 | 选项 | 默认 | 说明 |
 | --- | --- | --- |
-| `--host TEXT` | `0.0.0.0` | 监听地址 |
+| `--host TEXT` | `127.0.0.1` | 默认仅本机；已设置 gateway.host 时沿用配置 |
 | `-p, --port INTEGER` | `18790` | 监听端口 |
 | `-w, --workspace TEXT` | 配置值 | 临时覆盖 workspace |
 | `-v, --verbose` | off | 详细日志 |
 | `-c, --config TEXT` | `~/.mira/config.json` | 配置文件 |
+
+### `mira account`
+
+```bash
+mira account login                # 在浏览器核对登录码并授权
+mira account login --no-browser   # 无浏览器的主机：显示登录地址
+mira account status               # 查看登录状态、积分与推荐模型
+mira account redeem --help        # 查看兑换参数
+mira account logout               # 撤销当前设备的登录
+```
+
+兑换码作为命令参数可能留在终端历史中。需要保密时请用[桌面端兑换窗口](./usage/ui/mira-ai.md)。登录和切换主模型是两个操作。
+
+### `mira remote` 与 `mira mesh`
+
+| 目的 | 操作 |
+| --- | --- |
+| 从桌面端通过 SSH 使用远程引擎 | 在服务器上用 `mira remote setup` 准备环境，`mira remote status` 查看状态，详见[连接指南](./usage/start.md)。 |
+| 让两台运行 Mira 的机器相互调用工具 | 用 `mira mesh status` 检查本机连接、`mira mesh peers` 查看在线节点；两者都支持 `--json`。详见[组网教程](./usage/ui/mesh.md)。 |
+| 停止组网 | 先用 `mira mesh leave --help` 核对退出范围。只断开局域网时用 `mira mesh leave --lan-only`。 |
+
+手动连接网关时，`mira gateway-token` 会在本机终端显示访问令牌。请不要把输出发到群聊、工单或截图里。网关令牌不是模型密钥，也不是 Mira 账号兑换码。
 
 ### `mira serve`
 

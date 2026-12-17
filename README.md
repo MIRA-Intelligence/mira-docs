@@ -21,9 +21,9 @@
 
 ## 当前功能基线
 
-本次更新按 MIRA 0.3.5rc1 / MiraUI 0.4.5rc1 核对（2026-10-12）。稳定版仍是 0.3.4 / 0.4.4；RC 新功能见 [更新说明](docs/updates.md)。
+本次更新对应 MIRA 引擎与桌面端 0.6.0 正式版（2026-12-17）。从 [新功能图解](docs/updates.md) 进入各项教程。
 
-新增入口：[确认与继续](docs/usage/ui/interactions.md)、[实验输入与执行](docs/usage/ui/experiment-inputs.md)、[快速对话](docs/usage/ui/quick-chat.md)、[记忆与 SDK](docs/usage/agent-config/memory-and-sdk.md)。
+新增入口：[账号与积分](docs/usage/ui/mira-ai.md)、[团队对话](docs/usage/ui/quick-chat.md)、[MCP 与论文复现](docs/usage/ui/mcp.md)、[私密会话](docs/usage/ui/privacy.md)、[跨设备组网](docs/usage/ui/mesh.md)。
 
 截图由当前 MiraUI 组件重新截取，演示数据与模拟桌面桥接已标注。复现说明见 [截图维护](scripts/screenshots/README.md)。
 

@@ -6,7 +6,8 @@ slug: /docs-overview
 
 本页是文档的总目录。**第一次来 → 直接进 [快速开始](./usage/start.md)。**
 
-- [2026 年 10 月更新](./updates.md)：新功能、版本要求与截图范围。
+- [0.6.0 新功能图解](./updates.md)：用三条消息体验团队群聊，或从 [Mira AI 登录](./usage/ui/mira-ai.md)开始。
+- [MCP 与论文复现](./usage/ui/mcp.md)、[私密会话与保险库](./usage/ui/privacy.md)、[跨设备组网](./usage/ui/mesh.md)：按任务查找操作步骤。
 - [确认与继续](./usage/ui/interactions.md)、[实验输入与执行](./usage/ui/experiment-inputs.md)：当前模块的操作路径。
 
 ## 推荐阅读路径
