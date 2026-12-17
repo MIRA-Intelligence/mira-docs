@@ -1,4 +1,35 @@
-# Current MiraUI documentation screenshots
+# MiraUI documentation screenshots
+
+## 0.6.0 stable (2026-12-17)
+
+`capture-v060.sh` uses UI tag `v0.6.0` (`9ac044b`) and engine tag `v0.6.0`
+(`193dd86`). It writes the homepage's empty team chat to `static/img/team-mode.png`
+(pass `homepage` to capture just that image), 27 screenshots under `static/img/v060/` plus nine
+replacements under `static/img/current/` to keep existing project and provider
+image URLs working. The older recipes below are historical; running them will
+overwrite some refreshed images.
+
+1. In a clean export of the UI tag with locked dependencies installed, run
+   `npm run dev -- --host 127.0.0.1 --port 5186 --strictPort` (Vite).
+2. Use an isolated gstack browse session and a Python environment with the
+   engine dependencies. Run from the docs repository:
+
+```bash
+MIRA_ENGINE_SOURCE=/path/to/mira-at-v0.6.0 \
+PYTHON=/path/to/venv/bin/python \
+MIRA_DOCS_BROWSE_BIN=/path/to/gstack/browse/dist/browse \
+bash scripts/screenshots/capture-v060.sh
+```
+
+The browser loads the real components and stylesheet, not the running App.
+`v060.js` injects synthetic chat, account, usage, privacy, device and tool
+records. Only catalog metadata and the example provider terms are taken from
+the local engine source. The login code is fake. No real credential, upload,
+pairing, inference, project creation, tool execution or installation is needed.
+`fixture.js` supplies the existing example project for the final six images.
+Check crops and dialog content after changing the viewport, locale or UI tag.
+
+## October 2026 baseline
 
 Captured 2026-10-12 from the actual MiraUI React components and Vite styles, with demonstration records in an isolated page. These are UI illustrations, not real research results or model/integration test evidence. The local engine control image uses a mock Electron bridge; no service is started, stopped, or restarted.
 

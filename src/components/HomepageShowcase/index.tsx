@@ -6,63 +6,47 @@ import useBaseUrl from "@docusaurus/useBaseUrl";
 import styles from "./styles.module.css";
 
 export default function HomepageShowcase(): ReactNode {
-  const screenshot = useBaseUrl("/img/current/workflow-overview.png");
+  const teamScreenshot = useBaseUrl("/img/team-mode.png");
+  const vaultScreenshot = useBaseUrl("/img/v060/vault.png");
 
   return (
-    <section className={styles.section}>
+    <div className={styles.section}>
       <div className="container">
-        <div className={styles.grid}>
-          <div className={styles.copy}>
+        <section className={styles.grid}>
+          <div>
             <div className={styles.eyebrow}>
-              <Translate id="homepage.showcase.eyebrow">桌面 UI</Translate>
+              <Translate id="homepage.showcase.eyebrow">团队模式</Translate>
             </div>
             <Heading as="h2" className={styles.title}>
               <Translate id="homepage.showcase.title">
-                一个为科研 Agent 而生的工作台
+                分工执行，独立复核
               </Translate>
             </Heading>
             <p className={styles.lead}>
               <Translate id="homepage.showcase.lead">
-                {
-                  "MiraUI 将对话与项目管理、模块运行、实验记录和结果交付整合在一个工作台。选择方向、审核方案、比较实验，再把所选证据整理为报告、论文或演示。"
-                }
+                指导者拆解任务，执行者汇报进展，评审员检查证据、指出盲点。三个 AI 角色在同一段对话里协作，你不用在多个窗口之间转述背景。
               </Translate>
             </p>
             <ul className={styles.bullets}>
               <li>
-                <strong>
-                  <Translate id="homepage.showcase.bullet.realtime.label">
-                    实时同步
-                  </Translate>
-                </strong>
-                <Translate id="homepage.showcase.bullet.realtime.body">
-                  {"：WebSocket 推 + REST 兜底，实验状态实时更新。"}
+                <Translate id="homepage.showcase.review">
+                  分角色查看执行结果和评审意见，再决定下一步。
                 </Translate>
               </li>
               <li>
-                <strong>
-                  <Translate id="homepage.showcase.bullet.forms.label">
-                    {"Web/Desktop 一份代码"}
-                  </Translate>
-                </strong>
-                <Translate id="homepage.showcase.bullet.forms.body">
-                  {"：浏览器开发，Electron 打包，打通前端后端。"}
+                <Translate id="homepage.showcase.mention">
+                  用 @ 直接向某个角色追问，或请评审员专门复核。
                 </Translate>
               </li>
               <li>
-                <strong>
-                  <Translate id="homepage.showcase.bullet.rollback.label">
-                    {"可确认 / 可比较"}
-                  </Translate>
-                </strong>
-                <Translate id="homepage.showcase.bullet.rollback.body">
-                  {"：批准执行范围，逐个检查实验，保留不同分支的结果。"}
+                <Translate id="homepage.showcase.models">
+                  一个模型就能组队，也可以按任务为各角色分配不同模型。
                 </Translate>
               </li>
             </ul>
             <div className={styles.actions}>
-              <Link className="button button--primary" to="/docs/usage/ui">
-                <Translate id="homepage.showcase.cta.ui">查看 UI 功能 →</Translate>
+              <Link className="button button--primary" to="/docs/usage/ui/run-mode-and-profile">
+                <Translate id="homepage.showcase.cta.ui">了解团队模式 →</Translate>
               </Link>
               <Link
                 className="button button--secondary"
@@ -74,17 +58,60 @@ export default function HomepageShowcase(): ReactNode {
           </div>
           <div className={styles.shotWrap}>
             <img
-              src={screenshot}
+              src={teamScreenshot}
               alt={translate({
                 id: "homepage.showcase.screenshot.alt",
-                message: "MiraUI 模块总览（当前组件，演示数据）",
+                message: "团队模式的成员栏与 @ 点名菜单，可选择指导者、评审员或执行者",
               })}
+              width={1380}
+              height={710}
               className={styles.shot}
               loading="lazy"
             />
           </div>
-        </div>
+        </section>
+        <section className={`${styles.grid} ${styles.vault}`}>
+          <div>
+            <div className={styles.eyebrow}>
+              <Translate id="homepage.vault.eyebrow">Vault 保险库 · 个人隐私</Translate>
+            </div>
+            <Heading as="h2" className={styles.title}>
+              <Translate id="homepage.vault.title">为私密文件划定访问范围</Translate>
+            </Heading>
+            <p className={styles.lead}>
+              <Translate id="homepage.vault.lead">
+                你选定的文件夹受保险库保护，普通文件工具无法直接读取。通过保险库读取资料时，MIRA 会自动将会话设为私密，并记录每次访问。
+              </Translate>
+            </p>
+            <p className={styles.lead}>
+              <Translate id="homepage.vault.control">
+                收到外发请求时，先看清发给谁、发什么，再决定是否允许。事后可在「发送记录」中核对数据去向。
+              </Translate>
+            </p>
+            <p className={styles.note}>
+              <Translate id="homepage.vault.boundary">
+                私密不等于离线。远程模型仍会收到对话内容和读入的文件片段。
+              </Translate>
+            </p>
+            <Link className="button button--primary" to="/docs/usage/ui/privacy">
+              <Translate id="homepage.vault.cta">了解保险库与隐私设置 →</Translate>
+            </Link>
+          </div>
+          <div className={styles.shotWrap}>
+            <img
+              src={vaultScreenshot}
+              alt={translate({
+                id: "homepage.vault.screenshot.alt",
+                message: "保险库设置，列出受保护的文件夹并提供添加路径的入口",
+              })}
+              width={1480}
+              height={356}
+              className={styles.shot}
+              loading="lazy"
+            />
+          </div>
+        </section>
       </div>
-    </section>
+    </div>
   );
 }

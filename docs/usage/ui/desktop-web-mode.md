@@ -28,16 +28,19 @@ flowchart LR
 
 ## 用哪个
 
-Web 和 Desktop 均首选 **模型供应商** 界面设置凭据、主模型与团队角色，无须编辑 JSON；详见 [Provider UI 指南](../agent-config/providers-and-runtime.md)。保存作用于当前连接的引擎，远程模式修改服务器配置。
+先在 **设置 → 连接** 选择引擎，再打开 **模型供应商** 选择主模型和团队角色，详见 [Provider UI 指南](../agent-config/providers-and-runtime.md)。保存作用于当前连接的引擎。连接远程引擎时，项目路径、实验输入和本地 MCP 命令都以服务器为准。
 
 | 你的需求 | 选 |
 | --- | --- |
-| 团队多人共用一份后端 | Web |
-| 远程访问（SSH 转发 / 内网） | Web |
+| 团队已部署 Mira Server | Desktop → **团队服务器**，用团队提供的 HTTPS 地址登录 |
+| 在自己的远程工作站上运行引擎 | Desktop → **远程服务器（SSH）**，填写 SSH 主机别名或 `user@host` |
+| 已有可从浏览器访问的 Web 站点和 gateway | Web |
 | 个人工作站、希望开机即用 | Desktop |
 | 离线/无网络环境 | Desktop（配合本地 Ollama） |
 | 需要在 “Finder/Explorer 里打开文件” | Desktop |
 | 想给非技术同事一个安装包 | Desktop |
+
+内置 SSH 连接和团队服务器登录需要桌面版。SSH 模式会在远端启动或复用你的引擎，通过加密隧道访问；**直连 URL** 仍可用，但界面已标为弃用。连接个人远程主机优先用 SSH。如果要让不同设备上的 Mira 协作，参见 [Mesh](./mesh.md)。
 
 ## Web 模式
 
@@ -50,12 +53,14 @@ npm run dev
 # 访问 http://localhost:5173
 ```
 
-可通过 `.env.local` 指定后端地址：
+浏览器首次使用时默认按页面主机名和 `18790` 端口连接。在 **设置 → 连接 → 直连 URL** 核对 API 和 WebSocket 地址。本地联调示例：
 
-```bash
-VITE_API_URL=http://localhost:18790/api
-VITE_WS_URL=ws://localhost:18790/ws
+```text
+http://localhost:18790/api
+ws://localhost:18790/ws
 ```
+
+如果引擎要求鉴权，在 **引擎令牌** 中填写对应 gateway 的令牌。使用 HTTPS 站点时，请配套填写 `https://` 和 `wss://` 地址。
 
 ### 静态构建
 
@@ -64,7 +69,7 @@ npm run build:web
 # 产物在 dist/，把它扔到任意静态服务器（nginx / caddy）即可
 ```
 
-把 nginx 反代加上 `/api`、`/ws` 与 `/ws/workflow/v1` 转到 `mira gateway` 端口就完成部署。模板见 [自托管部署](../../deployment/self-hosted.md)。
+将 `/api`、`/ws` 与 `/ws/workflow/v1` 反向代理到 `mira gateway`，并核对界面中的连接地址与对外地址一致。模板见 [自托管部署](../../deployment/self-hosted.md)。
 
 ## Desktop 模式
 
@@ -128,4 +133,4 @@ UI 的本地设置（API 地址、主题、最近项目等）存在浏览器 `lo
 - [ ] Web 模式下首页与后端接口可正常加载，检查真实连接状态。
 - [ ] Desktop 模式下首次启动若未配置 engine，UI 会提示安装 / 选择 `mira-engine`，或推荐改用内置引擎的 `MIRA-bundle`。
 - [ ] 打包产物在干净的目标系统上能直接启动并连上后端（或已安装的本地服务）。
-- [ ] 切换 Web/Desktop 模式后，项目列表、设置等数据一致（前提是连同一个后端）。
+- [ ] 两端使用同一引擎、账号和工作区时，核对项目列表与运行记录；主题和连接偏好等本地设置不要求同步。

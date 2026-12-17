@@ -8,7 +8,17 @@ import TabItem from '@theme/TabItem';
 
 # {{PROJECT_DOCS_NAME}}
 
-`{{PROJECT_CORE_NAME}}` 是面向 **医学 AI 研究** 的轻量级开源 Agent 框架；`{{PROJECT_UI_NAME}}` 是它的桌面/Web 操作台。本站把两者的安装、配置、运行、部署、排障汇总到一处，帮助你完成安装、创建项目并开始第一个模块任务。
+{{PROJECT_CORE_NAME}} 是开源科研助手。你可以在对话里核对数据、阅读论文，也可以把研究过程保存为项目，比较实验结果，再生成报告。
+
+**[0.6.0 新功能图解](./updates.md)** · 从三条消息开始，看看为什么同一组数据按组比较后，排名会反过来。
+
+| 想先试什么？ | 直接操作 |
+| --- | --- |
+| 第一次发消息 | [安装桌面版](./usage/start.md) → [登录 Mira AI](./usage/ui/mira-ai.md) |
+| 让执行者算数、评审员找问题 | [团队群聊示例](./usage/ui/quick-chat.md) · [自定义角色规范](./usage/ui/run-mode-and-profile.md) |
+| 把一篇论文的源码做成工具 | [Paper2MCP：从源码到安装](./usage/ui/mcp.md#from-paper) |
+| 处理未公开的资料 | [先核对模型条款，再设置私密会话](./usage/ui/privacy.md) |
+| 用笔记本调用实验室电脑的工具 | [连接两台设备](./usage/ui/mesh.md) |
 
 > **现在你在哪里？**
 > - 第一次接触 `{{PROJECT_CORE_NAME}}`：直接进入 [快速开始](./usage/start.md)。
@@ -18,8 +28,6 @@ import TabItem from '@theme/TabItem';
 > - 出问题了：去 [FAQ 与故障排查](./faq/troubleshooting.md)。
 
 ---
-
-> **新增功能与版本要求**：见 [2026 年 10 月更新](./updates.md)。当前界面基线为引擎 0.3.5rc1 / UI 0.4.5rc1；两者是预发布版。
 
 ## 它能做什么
 
@@ -126,4 +134,4 @@ flowchart LR
 
 ---
 
-*当前源码文档基线：MIRA 0.3.5rc1 · MiraUI 0.4.5rc1 · API contract `v1` · workflow contract `1`。稳定版与预发布功能边界见 [本次更新](./updates.md)。*
+*本次文档对应桌面端和引擎 0.6.0 正式版。下载与配对说明见[版本与安装包](./deployment/release-and-package.md)。*

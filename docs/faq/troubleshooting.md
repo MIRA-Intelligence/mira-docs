@@ -4,246 +4,211 @@ sidebar_position: 1
 
 # FAQ 与故障排查
 
-> 90% 的问题用以下三步定位：
-> 1. `mira status` — 配置与 provider 是否健康。
-> 2. 看 `~/.mira/logs/agent-service.log` 最近 50 行。
-> 3. 确认实际项目目录：新模块查看 `.mira/modules/<run-id>/module.json`，旧项目查看 `task_plan.json`。
-
-```mermaid
-flowchart TB
-    P[出问题] --> S[mira status]
-    S --> A{provider/key 红?}
-    A -- 是 --> Sec1[§3 / §4]
-    A -- 否 --> B{UI 连不上后端?}
-    B -- 是 --> Sec2[§1]
-    B -- 否 --> C{状态对不上?}
-    C -- 是 --> Sec3[§2 / §6]
-    C -- 否 --> D{看 logs 有报错?}
-    D -- 是 --> Sec4[§5 / §7 / §8]
-    D -- 否 --> E[FAQ §其它 / GitHub Issue]
-```
-
----
+先分清出错的是哪一步。**打开应用就连不上**，先查 [引擎连接](#1-ui-无法连接后端)。**能打开项目，发消息才报错**，先查 [模型和账号](#model-access)。**任务停在中途**，先查 [待确认的操作](#project-status)，不要急着重装或重复启动。
 
 ## 1. UI 无法连接后端
 
-**症状**：右上角连接指示长时间灰/红；项目列表加载转圈。
+先打开 **设置 → 连接**。如果刚升级，确认桌面和引擎都已更新到 [0.6.0 正式版](../deployment/release-and-package.md#upgrade)。只装了 `standalone` 的电脑上并没有随包安装引擎。
 
-如果你连接的是**远程部署的 mira-agent / mira gateway**，先优先排这两件事：
+### 本机引擎启动失败，或显示 Local engine update failed
 
-1. **先检查远程服务器和本地电脑的防火墙 / 安全组**
-   - 远程服务器是否允许 `18790`（或你自定义的端口）入站？
-   - 你本地电脑所在网络、公司 VPN、云服务器安全组、系统防火墙是否拦了这个端口？
-   - 最直接的测试方式是在本地电脑上执行：
-     ```bash
-     curl http://<remote-host>:18790/api/health
-     ```
-     如果这里都超时或拒绝连接，UI 一定也连不上。
-2. **局域网内访问远端机器时，后端必须监听 `0.0.0.0`，不能只绑 `127.0.0.1`**
-   - 如果远端日志里看到的是：
-     ```text
-     Starting mira gateway on 127.0.0.1:18790
-     ```
-     那就只允许服务器本机访问，局域网内其他机器看不到。
-   - 应改成：
-     ```bash
-     mira gateway --host 0.0.0.0 --port 18790
-     ```
-     或安装服务时：
-     ```bash
-     mira-engine install-service --host 0.0.0.0 --port 18790
-     ```
-   - 这样局域网内其他机器才能通过 `http://<server-ip>:18790` 连上。
+1. 想在本机直接用，先核对文件名是否含 `bundle`。如果下成了 `standalone`，请换 [整合包](../deployment/release-and-package.md#我该下载哪个桌面包)；如果本来就要连服务器，改选下方对应的连接方式。
+2. 打开 **设置 → 连接 → 本机**，点 **刷新状态**。没安装成功，检查是否完成了系统安装提示，尤其是 Windows 的管理员确认。已安装但没运行，点 **启动引擎**。
+3. 显示「健康：是」但提示「引擎需要配置」，说明下一步应 [接入模型](#model-access)。提示令牌被拒绝时，在确认任务可以中断后点 **重启引擎**。整合包默认自动读取本机令牌，不用填模型密钥。
+4. 提示端口被占用或已有引擎在运行，先查 [重复启动](#port-conflict)。仍失败时记下提示和版本，按 [导出诊断文件](#report) 处理。
 
-> 注意：`0.0.0.0` 适合局域网 / 内网可达场景；**不要**把未经鉴权的 `18790` 直接暴露到公网。
+### 远程服务器（SSH）
 
-排查顺序：
+- **登录失败**：在电脑终端确认能用同一个账号、主机和端口登录。若主机指纹有变化，先联系管理员核实。
+- **找不到 Mira**：首次安装可以按提示确认。已经安装的，在服务器激活原来的 Python 环境后执行 `mira remote setup`，再连接。若「远程 mira 命令」里填过旧路径，请清空或改成正确的完整路径。
+- **令牌被拒绝或网络恢复后仍断开**：在 **设置 → 连接** 重新连接。无需在服务器公开 `18790`。SSH 启动的独立引擎默认日志为 `~/.mira/logs/remote-gateway.log`。
 
-1. 后端起了吗？
-   ```bash
-   curl http://localhost:18790/api/health
-   # 期望返回 {"status":"ok",...}
-   ```
-2. 端口对吗？UI 的 `VITE_API_URL` / `VITE_WS_URL` 与 `mira gateway --port` 一致？
-3. 如果是远程 / 局域网访问，确认后端绑定的不是 `127.0.0.1`，而是 `0.0.0.0`。
-4. 跨域被挡了吗？自托管反代时 nginx 的 `/ws` location 必须带 `Upgrade` / `Connection: upgrade`，详见 [自托管部署](../deployment/self-hosted.md)。
-5. 防火墙 / VPN 拦了 18790？`lsof -iTCP:18790 -sTCP:LISTEN` 验证后端在听；浏览器 DevTools → Network → WS 看握手响应码。
+### 团队服务器
+
+- **提示不是 Mira Server**：只填 `https://mira.example.com` 这样的根地址，不加 `/api` 或 `/ws`。普通 `mira gateway` 不能用作团队登录地址。
+- **证书不受信任**：请管理员确认地址和证书。内网有时需要先安装团队的根证书。
+- **登录后没有工作区**：先等工作区启动。如果账号只有管理权限，请管理员检查是否也在 `mira-users` 组中。
+- **提示工作区被其他会话占用**：核对服务器上是否另开了个人网关或 SSH 引擎。确认任务已经结束，再按原启动方式停止该实例，或请管理员协助。
+
+### 直连 URL 或浏览器
+
+在**网关所在机器**上检查，以下例子使用默认端口：
+
+```bash
+curl http://127.0.0.1:18790/health
+curl http://127.0.0.1:18790/version
+```
+
+| 现象 | 怎么做 |
+| --- | --- |
+| 连接被拒绝或超时 | 核对引擎是否运行、端口是否正确。远程连接还要检查 SSH 隧道、HTTPS 代理或所需的内网连接 |
+| 能返回版本，但 `/api/config` 或 `/ws` 报 `401` | `/health` 和 `/version` 不需要认证，其他操作仍需要令牌。在运行网关的同一环境中执行 `mira gateway-token`，将结果填入 **设置 → 连接 → 直连 URL → 引擎令牌**，保存 |
+| `403 origin not allowed` | 请管理员把网页实际来源加入允许列表。协议、主机、端口都要匹配；`localhost` 和 `127.0.0.1` 不是同一来源 |
+| 能看项目，消息或进度不刷新 | 检查 WebSocket 地址和代理，既要转发 `/ws`，也要转发 `/ws/workflow/v1` |
+
+普通网关默认监听 `127.0.0.1`。跨机器优先使用 [SSH 或团队服务器](../deployment/self-hosted.md)，不要为了连通而直接把网关暴露到公网。已有网页入口见 [令牌与网页来源](../deployment/self-hosted.md#direct)。
 
 ## 2. 项目状态不一致（UI vs 文件）
 
-先核对后端地址、workspace 和实际项目路径。新模块状态以 `.mira/modules/<run-id>/module.json` 为准，旧项目使用 `task_plan.json`。
+### 项目不见了，或任务像是停住了 {#project-status}
 
-- `waiting_input`：检查当前确认或继续表单。
-- `pending_control`：暂停/取消请求等待安全边界。
-- 断线后刷新项目并重连，检查快照与事件是否更新。
-- 服务重启后检查暂停原因与已有文件，避免重复可能已启动的外部任务。
+1. 核对 **设置 → 连接** 里的主机、账号和默认项目位置。切换引擎后看到的是另一份工作区。先切回原来的连接，再确认项目实际保存位置。
+2. 打开对应模块和本次运行，查看对话底部。`waiting_input` 表示需要你确认、补充信息或选择是否继续；`pending_control` 表示暂停或取消请求尚在处理中。
+3. 断线后重新连接并打开项目。若刚重启引擎，先核对已有输出和仍在运行的外部任务，避免重复提交。
 
-详见 [状态与存储](../usage/ui/task-plan-and-status.md) 与 [实时同步](../usage/ui/realtime-sync.md)。
+当前模块的记录在项目目录下的 `.mira/modules/<run-id>/module.json`。旧项目的 `task_plan.json` 是历史导入来源，导入后不会随新进度改写。不要手工改状态或删除导入标记。详见 [状态与存储](../usage/ui/task-plan-and-status.md) 和 [实时同步](../usage/ui/realtime-sync.md)。
 
 ## 3. Provider 401 / 403 / “Unauthorized”
 
-1. 优先打开 **模型供应商**，核对启用状态、API Key、API Base 与主模型的供应商，再点 **测试连接**。密钥留空表示保留已存密钥；替换密钥需填写新值。
-2. 先 **保存** 新密钥/地址，再 **从供应商拉取**；拉取不读取未保存的输入。保存后新开简短对话验证生成权限。
-3. 主模型或角色使用「自动检测」时，核对模型是否匹配了预期供应商；可在活动模型中显式选择供应商。
-4. Azure OpenAI 给资源根 API Base 与 key，模型用 deployment 名；纯 CLI 用户再用 `mira status` 检查实际读取的配置路径。连接测试成功也不能证明所有模型请求都可用。
+### 没看到欢迎窗口，或能连接但不能对话 {#model-access}
 
-详见 [Provider 与运行时参数](../usage/agent-config/providers-and-runtime.md)。
+欢迎窗口只在引擎需要接入模型或缺少密钥、账号功能可用等条件下出现。关闭后，本次会话不会反复弹出。团队服务器不显示这个个人账号引导。
+
+| 出错位置 | 应检查什么 |
+| --- | --- |
+| 打开应用、加载项目时提示令牌失效 | 查 [连接认证](#1-ui-无法连接后端)，不要更换模型 API Key |
+| 登录 Mira 账号时卡住 | **设置 → 账号**，点 **重新打开浏览器** 并核对登录码。过期后点 **重新获取登录码** |
+| 已登录 Mira 账号，但仍用以前的模型 | 登录和切换主模型是两件事。按提示切换到 Mira AI，或在 **模型供应商** 里选择主模型并保存 |
+| Mira AI 提示积分不足或套餐不含该模型 | 查看 [账号余额和可用模型](../usage/ui/mira-ai.md)。余额显示为上次获取的值时，先恢复连接再核对 |
+| 团队模型提示额度用完或设置被锁定 | 核对团队用量、额度和管理员策略。个人 Mira AI 积分和团队额度不是同一笔 |
+| 使用自己的供应商，发消息或测试模型时报 `401`、`403` | 检查下面的供应商配置、密钥及模型权限 |
+
+**自己配置 API Key 的排查顺序：**
+
+1. 打开 **设置 → 连接 → 管理供应商**，确认选对了供应商并已启用。检查 API Base 和 API Key。已有密钥时留空表示保留原值，换密钥要输入新值。
+2. 点 **保存**，再点 **测试连接** 和 **从供应商拉取**。新增的供应商要先保存。已有供应商即使能用当前输入测试，也别忘了保存。
+3. 从「可用模型」添加账号有权使用的模型，或手动填写服务提供的模型 ID。点 **设为主模型**，再次保存。
+4. 新建对话发一句「你好」。测试连接成功不代表账号有权调用每个模型。若只有某个角色失败，检查它是否单独绑定了其他模型。
+
+详见 [模型供应商设置](../usage/agent-config/providers-and-runtime.md) 和 [模型选择与回退](../usage/agent-config/model-router.md)。
 
 ## 4. 实验已结束，但还不能继续交付
 
-手动实验在保存每个终态记录后等待继续决定，最后一个也一样。先审查结果，再选“结束并汇总”，待所属 Run 完成后继续下游。
+### 结束并汇总这次实验 {#finish-experiment}
 
-新模块应检查 Run 输出 Artifact 和真实交付文件；旧项目再查 `task_plan.result.output_path` 等字段。不能只看聊天中的“完成”，也不要求所有其他分支完成才能交付当前结果。
+手动模式下，即使是最后一次实验，也可能在等你的决定。打开本次实验的确认卡片，核对结果，选 **结束并汇总**，再点 **确认并继续**。等所属模块完成，选中这次的结果，再启动结果交付。
 
-详见 [实验输入与执行](../usage/ui/experiment-inputs.md) 和 [结果交付](../usage/ui/result-center.md)。
+如果聊天里说「完成」但看不到报告，检查交付任务的状态和实际输出文件。历史项目导入成功不等于重新运行了实验或重新生成了附件。详见 [实验输入与执行](../usage/ui/experiment-inputs.md) 和 [结果交付](../usage/ui/result-center.md)。
 
 ## 5. guardrail 反复提示缺字段
 
-1. 在 [实验详情面板](../usage/ui/experiment-detail.md) 定位是哪几个字段缺。
-2. 直接在 UI 里给出具体文字（不要写 `TODO` / `待补充`，guardrail 把它们当“没填”）。
-3. 如果 strict 太严打扰节奏，临时切回 Compat 走完探索期，再升回 strict 让 guardrail 一次补齐。
-4. 字段或证据仍缺失时，补充真实材料或修订实验范围；切换实验执行模式不能修复缺失证据。
+这是在检查实验记录是否齐全。先打开 [实验详情](../usage/ui/experiment-detail.md)，对照提示核对缺少的指标、说明或文件。文件若已移动，先更正引用。缺少证据时请说明原因，不要用 `TODO` 或随意填数字来通过检查。
 
-详见 [Guardrail 与自动修复](../usage/ui/guardrail-and-auto-repair.md)。
+手动或自动决定怎样继续实验，严格或兼容决定怎样验收记录。切换继续方式不会补齐证据，验收模式也不能在同一次运行中随意切换。详见 [执行约束](../usage/ui/guardrail-and-auto-repair.md)。
 
 ## 6. 端口被占（5173 / 18790 / 8900）
 
-```bash
-# macOS / Linux
-lsof -iTCP:18790 -sTCP:LISTEN
-# 确认配置归属后，用系统服务 stop 或指定实例 stop --gateway
-```
+### 已有服务，还是重复启动？ {#port-conflict}
 
-或换端口：
+`18790` 通常是网关，`5173` 是开发网页，`8900` 是兼容 API。整合包已启动本机引擎时，不要再运行 `mira gateway`。
 
-```bash
-mira gateway --port 28790
-npm run dev -- --port 5174
-```
+- 报退出码 `3`：同一份数据目录已被另一个引擎使用。换端口也无效。先核对报错中的主机和实例，能复用就直接连接。
+- 报退出码 `4`：端口被其他进程占用。已装命令行工具可用 `mira-engine status` 看系统服务，或用 `mira-engine status --gateway` 看独立实例。
+- 自己管理的网关确实需要换端口时，可运行 `mira gateway --host 127.0.0.1 --port 28790`，同步修改 API 和 WebSocket 两个地址。桌面整合包的本机模式使用固定端口 `18790`。
 
-UI 端要同步 `VITE_API_URL` / `VITE_WS_URL`。
+不要删除锁文件、按进程名强制结束程序。见 [本地服务](../deployment/local-engine-service.md)。
 
 ## 7. Channel 配完没反应（Telegram / 飞书 / Slack）
 
-通用顺序：
+1. 确认网关在运行。`mira channels status` 可核对通道是否启用，实际连接要看网关日志，并发送一条测试消息。
+2. 先试私聊，再试群消息。检查 `allowFrom` 中是否有自己的账号；群策略为 `mention` 时还需要在群里 @ 机器人。
+3. 飞书检查应用凭据、长连接、事件订阅与权限。Slack 检查 Socket Mode 和 Bot/App Token。
 
-1. `mira channels status` 中对应 channel 是否启用？实际连接看 gateway 日志和消息收发。
-2. 看 `~/.mira/logs/agent-service.log` 中以 channel 名开头的行（如 `telegram: ...`）。
-3. 群里只 “@bot” 还是普通消息？`groupPolicy: mention` 必须 @；`open` 才响应所有消息。
-4. `allowFrom` 里有没有把你自己加进去？空数组拒绝全部，`["*"]` 明确开放全部；具体账号列表按各通道匹配。
-5. 飞书使用长连接；检查 App ID/Secret、事件订阅与权限，不配置不存在的 `/feishu/events` 回调。
-6. 当前 Slack 仅支持 `socket`，检查 Bot/App Token；`events` 模式未实现。
-
-详见 [Channel 配置](../usage/agent-config/channels.md)。
+手改配置后需让当前网关重新加载。详见 [通道配置](../usage/agent-config/channels.md)。
 
 ## 8. Windows 出现 `Event loop is closed`
 
-这类错误可能来自异步子进程清理，也可能伴随实际任务失败。查看完整堆栈、退出码与失败检查，不根据旧文档把所有包含该文本的报告都判作无害噪声。配置中的 warning 过滤不能证明安装包或进程生命周期正确。
+记录错误出现在启动、执行任务还是退出应用时。先核对任务状态、输出文件和进程退出码。退出清理也可能产生这行提示，不能只凭这一行判定任务成功或失败。复现时请保留出错时间及诊断信息。
 
 ## 9. `mira agent` 卡在某一步、不出输出
 
-1. 加 `--logs --verbose` 重跑，看到底卡在哪个工具调用。
-2. 是 `web.search` 卡住？检查代理 / 公司网；或换 `provider: duckduckgo` 试试。
-3. 是 `exec` 卡住？先确认是不是某条 shell 在前台跑长任务被 timeout 卡死——`tools.exec.timeout` 默认 60s、上限 600s。**真长任务**（训练 / 大数据预处理 / 长仿真）应该让 agent 调 `exec(command="...", background=true)`，job 落到 `<工作目录>/.mira/jobs/<job_id>/`，再用 `bg` 工具 `tail` / `wait` / `kill`，不会再阻塞 loop。详见 [后台长任务](../usage/agent-config/skills-and-tools.md#后台长任务execbackgroundtrue--bg-工具)。
-4. 是 LLM 调用卡住？看 provider 是否限流；切到候选模型。
+先检查模型额度、网络连接和正在运行的工具。已有耗时任务时，不要在另一个窗口重复提交。确认可以安全重试后，用小问题检查：
+
+```bash
+mira agent --logs --verbose -m "请只回复：收到"
+```
+
+短问答可用而原任务卡住时，检查最后一个工具调用。例如搜索需要网络，长计算可能需要后台运行。见 [技能与工具](../usage/agent-config/skills-and-tools.md)。不要公开完整的调试日志。
 
 ## 10. 旧数据目录与当前配置
 
-当前引擎没有 `~/.medpilot` 自动改名或 `MEDPILOT_*` 自动映射逻辑。先备份旧数据，按当前配置显式选择 workspace、项目目录与凭据；不要套用旧文档的 `mv` 覆盖和迁移标记文件步骤。
+旧版 MedPilot 用户应先备份旧数据。不要假设 `~/.medpilot` 会自动改名，或 `MEDPILOT_*` 会自动映射到新配置。用 `mira status` 或桌面 **设置 → 连接** 核对引擎实际使用的位置，再检查原来的项目目录。
 
-UI 的 `medpilot-ui-settings` 到 `mira-ui-settings` 本地设置迁移仍保留；它不会迁移引擎目录。详见 [onboard 与 workspace](../usage/agent-config/onboard-and-workspace.md)。
+默认数据目录是 `~/.mira`。不要用旧目录直接覆盖现有配置。详见 [初始化与工作区](../usage/agent-config/onboard-and-workspace.md)。
 
 ## 11. UI localStorage / 设置丢了
 
-UI 设置存在浏览器 `localStorage`，key 为 `mira-ui-settings`。从 MedPilot 升级时会自动从 `medpilot-ui-settings` 拷贝过来。
+界面的部分偏好和连接设置保存在当前客户端的 `mira-ui-settings` 中。首次发现旧的 `medpilot-ui-settings` 且还没有新设置时，应用会迁移这些界面设置，不会因此移动引擎目录。
 
-如果手动清理过浏览器缓存，需要重新在设置页配置 API 地址 / 主题等；项目文件在后端的实际目录中；清浏览器设置不删除这些文件。
+换浏览器、换网页地址或清除站点数据后，可能要重新设置连接。先确认主机和账号，不要误把空列表当成项目被删除。直连令牌也可能保存在本机设置中，请勿分享完整的浏览器存储内容。
 
 ## 12. Docker 起不来：`Mounts denied` / 权限错误
 
-macOS Docker Desktop 默认只允许挂载 `/Users` 等几个目录。如果你把 workspace 放在 `/data/`，需要在 Docker Desktop → Settings → Resources → File Sharing 添加。
-
-Linux 上常见是 SELinux / AppArmor。先核对卷权限与容器实际运行用户；持久用户设置应在 compose 的 `user:` 中指定，`docker compose up` 没有旧文档所写的 `--user` 参数。
+- macOS：在 Docker Desktop 的文件共享设置中，检查实际挂载的目录是否允许共享。
+- Linux：检查宿主机目录归属与容器用户是否匹配。源码模板以非 root 用户运行，需要能写入 `/home/mira/.mira`。
+- 能启动但看不到旧数据：源码组合和预构建镜像组合使用不同的挂载位置，检查 [容器持久化](../deployment/self-hosted.md#docker)。
 
 ## 13. Ollama / 本地模型连不上
 
+在**运行引擎的机器或容器内**检查模型服务地址。若在同一台机器、同一网络环境，可执行：
+
 ```bash
-curl http://localhost:11434/api/tags    # 应返回模型列表
+curl http://127.0.0.1:11434/api/tags
 ```
 
-- 没返回 → Ollama 没起，`ollama serve` 一下。
-- 返回空数组 → 还没拉模型，`ollama pull qwen2.5:14b`。
-- 在 Mira 里报 model not found → `agents.defaults.model` 写的名字必须和 `ollama list` 完全一致（带 tag，例如 `qwen2.5:14b`）。
+- 连接失败：确认 Ollama 已运行，地址和端口正确。远程引擎的 `127.0.0.1` 不是你手边的电脑，容器的 `127.0.0.1` 也不是宿主机。
+- 模型列表为空：先在 Ollama 所在机器下载适合机器配置的模型。
+- 提示 `model not found`：用 `ollama list` 核对完整模型名，包括冒号后的标签，再更新主模型并保存。
 
 ## 14. `mira-engine` 装为系统服务后，重启电脑没自启
 
-| 平台 | 处理 |
+| 平台 | 先检查 |
 | --- | --- |
-| macOS | 默认就该自启。如果没有，`launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.projectmira.engine.plist` |
-| Linux | 用户级 systemd 默认登录退出就停。`loginctl enable-linger $USER` 后才会一直在 |
-| Windows | 默认服务就是 “自动”。在服务管理器里确认 `MiraEngine` 启动类型是 “自动” |
+| macOS | 登录安装服务的用户后检查 LaunchAgent；它是用户登录后运行的服务 |
+| Linux | 检查用户级 systemd 服务。退出登录后仍需运行时，请管理员确认是否允许为该账号启用 linger |
+| Windows | 在「服务」里检查 `MiraEngine` 是否已安装、启动类型及当前状态。管理服务可能需要管理员权限 |
 
-详见 [本地服务（mira-engine）](../deployment/local-engine-service.md)。
+直接在终端执行 `mira gateway` 不等于注册了系统服务。见 [本地服务](../deployment/local-engine-service.md)。
 
 ## 15. 改完 `config.json` 没生效
 
-**症状**：编辑了 `~/.mira/config.json`（换模型、加 key、改 channel），但行为没变。
+先看当前连接的是哪台机器、哪个用户和哪份配置。桌面改模型首选 **模型供应商 → 保存**，然后新建对话验证。团队服务器的某些设置由管理员统一管理。
 
-**根因**：手工修改文件不会触发 UI 保存时的运行时更新。换 Provider、密钥或模型时，首选 **模型供应商 → 保存**；当前 gateway 会重新加载该操作提交的运行配置。
-
-必须手工修改文件（例如 Channel 或高级字段）时，跨平台通用的让配置生效写法：
-
-```bash
-mira-engine restart
-```
-
-当前 0.3.5rc1 的 `start` 是幂等启动，不强制重启已运行实例。应用配置用 `restart`；旧版 macOS 行为不同。
-
-不要用 `uninstall-service` + `install-service` 来"应用配置"——那是给"换注册的 host/port"或"彻底退役"用的。完整的两层模型见 [本地服务（mira-engine）](../deployment/local-engine-service.md#两层心智模型)。
+手改文件后，确认没有正在执行的任务，再重启**实际读取该文件的实例**。整合包点 **重启引擎**；已注册服务用 `mira-engine restart`；前台网关在原终端停止后重新运行。`start` 不会重启已运行的服务，也不需要先卸载再安装。见 [安装与启动的区别](../deployment/local-engine-service.md#两层心智模型)。
 
 ## 16. 项目里没有 `.venv`，agent 还在用全局 Python
 
-**症状**：开了「项目级 Python venv 隔离」这个特性，但 `~/.mira/workspace/PRJ-xxxx/` 下找不到 `.venv/`；agent 跑 `pip install` 装到了全局 site-packages。
+0.6.0 的新配置默认 `tools.exec.python.manager` 为 `uv`、`autoBootstrap` 为 `true`。**刚创建项目不一定有 `.venv`**：引擎会在项目中首次执行需要 Python 环境的命令时按需创建。已有配置可能仍保留旧值 `off`。
 
-**根因**：这个特性默认是关的，`tools.exec.python.manager` 默认值是 `"off"`，需要显式改成 `"uv"`。
+在引擎所在的 Python 环境运行 `mira runtime info`，核对管理器、自动创建开关、目录和 `uv` 检测结果。还要确认你查看的是实际项目目录，而不是工作区根目录。快速对话默认共享工作区环境；离线执行时只会使用已有环境，不会自动下载依赖。
 
-```bash
-mira runtime info
-# Manager: off
-# Per-project venvs are disabled. Set tools.exec.python.manager = 'uv' to enable.
-```
-
-修法是在 `~/.mira/config.json` 里：
+如果旧配置显式关闭了此功能，确实需要时再把下面的字段合并到现有配置，按上一节重启：
 
 ```json
 {
-  "tools": { "exec": { "python": {
-    "manager": "uv",
-    "autoBootstrap": true,
-    "pythonVersion": "3.11"
-  }}}}
+  "tools": {
+    "exec": {
+      "python": { "manager": "uv", "autoBootstrap": true }
+    }
+  }
+}
 ```
-
-前置条件：本机 PATH 上要有 `uv >= 0.5.0`（`brew install uv` 或参考 [uv 安装文档](https://docs.astral.sh/uv/)）。`{{PROJECT_CORE_NAME}}` 桌面 bundle 自带 `uv`，源码安装需要自己装；没装而 `manager` 又设成 `"uv"`，第一次触发时会抛 `PythonEnvError: uv is required ... but was not found`。
-
-完整字段说明见 [项目级 Python venv 隔离](../usage/agent-config/skills-and-tools.md#项目级-python-venv-隔离toolsexecpython)。
-
-> `manager` 还有一个 `"system"` 选项是 schema 里**预留**的（passthrough：不建 venv，仅 pin 解释器），当前版本**尚未实现**，写了等同 `"off"`。
 
 ## 当前模块的常见问题
 
 | 问题 | 处理 |
 | --- | --- |
-| 找不到“实验执行模式”或“额外输入路径” | 升级到配对的 UI 0.4.5rc1 / 引擎 0.3.5rc1；设置位于实验启动窗口 |
-| 额外路径显示不存在 | 使用 gateway 主机的绝对路径；Docker 使用容器内挂载路径 |
-| 改选调研方向后实验列为空 | 新选择没有已有分支；用此候选继续会创建新分支，旧分支仍保留 |
-| 表单回答后又出现问题 | 同一个模块可多轮澄清，回答新的交互 ID，不重复提交旧表单 |
-| 对话正常但模块不更新 | 反代是否支持 `/ws/workflow/v1`；检查模块合同与版本 |
-| 浏览器中引擎启停不可用 | 需要桌面本地服务桥接；远程后端在主机上管理 |
-| 重启引擎后模块未自动继续 | 检查 Run 的恢复/暂停原因和已有外部任务；恢复不保证自动完成 |
+| 找不到实验执行模式或额外输入路径 | 先核对桌面与引擎版本，再打开实验启动窗口 |
+| 额外路径显示不存在 | 填引擎能读取的绝对路径；容器内使用挂载后的路径 |
+| 改选调研方向后实验列为空 | 切回原候选检查已有分支；新候选可能还没有对应实验 |
+| 回答后又出现问题 | 同一模块可能多轮澄清。先看最新问题，不要重复提交旧表单 |
+| 重启后任务未继续 | 核对暂停原因、已生成文件和外部任务，再决定是否恢复 |
 
 ## 17. 还没解决？
 
-1. 跑一次 `mira-engine doctor --export`，把 `~/.mira/runtime/diagnostics/<timestamp>.zip` 附上。
-2. 在 [GitHub Issues](https://github.com/{{PROJECT_ORG_NAME}}/mira/issues) 搜一下关键词；没人提过就开新 issue，附 `mira --version` + 操作步骤 + 上面那份 zip。
-3. 紧急情况下回退到上一个稳定版本：`pip install "mira-engine==<上一稳定版本>"`，UI 同步降版本——参考 [`mira-ui` 仓库根目录的 `compatibility.json`](https://github.com/{{PROJECT_ORG_NAME}}/mira-ui/blob/dev/compatibility.json)（`min_agent_for_ui` 给出最低 agent 版本，`agent` / `ui` 给出当前 release train 的配对）。
+### 导出诊断文件 {#report}
+
+1. 记下系统、桌面与引擎版本、连接方式、出错时间和最短复现步骤。只需描述做了什么、预期看到什么、实际看到什么。
+2. 桌面打开 **设置 → 支持 → 故障诊断 → 导出诊断文件**。遇到白屏可尝试应用菜单 **帮助 → Export diagnostics / 导出诊断文件**。导出只保存在本机，不会自动上传。
+3. 远程引擎要在服务器上另外收集日志。已安装命令行工具时可运行 `mira-engine doctor --export`，按输出的 `diagnostics_bundle` 找到压缩包。
+4. 分享前检查文件内容，移除账号、路径、令牌、密钥和敏感数据。不要直接公开上传整份诊断包、配置或原始日志。可先用脱敏后的错误摘要搜索 [桌面问题](https://github.com/MIRA-Intelligence/mira-ui/issues) 或 [引擎问题](https://github.com/MIRA-Intelligence/mira/issues)。

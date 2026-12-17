@@ -4,30 +4,29 @@ sidebar_position: 3
 
 # 本地服务（mira-engine）
 
-`mira-engine` 管理 gateway 的安装、启动、停止、重启、诊断和升级。macOS 使用 LaunchAgent，Linux 使用用户 systemd，Windows bundle 使用 WinSW 系统服务。
+**装的是 `MIRA-bundle`？** 打开 **设置 → 连接 → 本机 → 刷新状态**。如果「运行中」和「健康」都是「是」，就可以去 [接入模型、发第一条消息](../usage/start.md)。不需要再装一次引擎。
 
-> 以下生命周期语义已按 **引擎 0.3.5rc1** 核对。旧版 macOS 的 `start` 曾有强制重启行为；新版应用配置请用 `restart`。
+**自己装的引擎？** 只用 `mira agent` 不需要后台服务。要让桌面或其他客户端在你关掉终端后还能连接，才需要注册服务。远程主机请看 [SSH 与团队服务器](./self-hosted.md)。
 
-## 两层心智模型
+## 安装和启动有什么区别？ {#两层心智模型}
 
 | 层 | 命令 | 用途 |
 | --- | --- | --- |
 | 注册 | `install-service` / `uninstall-service` | 安装或移除服务定义与自启动 |
 | 运行 | `start` / `stop` / `restart` / `status` | 管理已经安装的实例 |
-| 配置 | `config.json`、UI 运行配置 | 模型接入首选 [模型供应商 UI](../usage/agent-config/providers-and-runtime.md)；UI 保存会更新运行时，手工编辑按具体字段重启 |
+| 配置 | `config.json`、桌面设置 | 更换模型用 [模型供应商](../usage/agent-config/providers-and-runtime.md)；手改文件后重启正在使用的引擎 |
 
 ## 一次安装
 
-Python 包安装用户：
+已按 [快速开始](../usage/start.md) 安装 Python 包的用户，在原来的 Python 环境中操作。先关掉之前手动运行的 `mira gateway`，再执行：
 
 ```bash
-mira onboard --wizard
 mira-engine install-service --host 127.0.0.1 --port 18790
 mira-engine start
 mira-engine status
 ```
 
-桌面 **MIRA-bundle** 内置匹配的引擎，按首次启动引导安装和配置；**standalone** 主要提供 UI，由你管理本地或远程后端。
+看到 `running` 和 `healthy` 都为真，说明服务已启动。0.6.0 允许先启动网关，再用桌面配置模型。`standalone` 没有内置引擎，连接自己管理的服务请看 [直连设置](./self-hosted.md#direct)。
 
 | 平台 | 服务定义 | 权限说明 |
 | --- | --- | --- |
@@ -35,7 +34,7 @@ mira-engine status
 | Linux | `~/.config/systemd/user/mira-engine.service` | 用户服务；登出后常驻需配置 linger |
 | Windows | `MiraEngine` | WinSW 系统服务，安装/启停通常需要管理员权限 |
 
-Windows 提权时使用目标用户 home 保持配置归属：
+Windows 建议直接使用整合包。手工安装 Windows 服务还需要 WinSW；用管理员权限安装时，确认下面的 `USERPROFILE` 指向实际使用 Mira 的用户目录：
 
 ```powershell
 mira-engine install-service --home "$env:USERPROFILE" --config "$env:USERPROFILE\.mira\config.json"
@@ -61,13 +60,13 @@ mira-engine restart
 
 ## 在桌面 UI 中操作
 
-设置切到本地模式后，可查看服务状态并使用 **启动引擎 / 停止引擎 / 重启引擎 / 刷新状态**。
+在 **设置 → 连接 → 本机** 中：
 
-![桌面本地引擎控制区域](/img/current/engine-controls.png)
+1. 点 **刷新状态**，看「已安装」「运行中」「健康」和配置路径。
+2. 已安装但没有运行，点 **启动引擎**。如果提示「引擎需要配置」，先去 **管理供应商**，不要反复重启。
+3. 需要 **停止引擎** 或 **重启引擎** 时，先确认没有正在进行的任务，再点 **确认**。操作会断开连接，任务不保证自动恢复。
 
-*当前组件的局部截图，使用模拟桌面桥接展示状态；未对真实服务执行启停。浏览器中这些控制不可用，远程引擎应在运行主机管理。*
-
-停止和重启会先请求确认，因为会断开连接并可能中断任务；任务不保证自动恢复。完成后检查服务状态和项目 Run，再决定继续。修复服务、Run doctor、升级引擎与日常启停是不同操作。
+浏览器不能管理本机服务。远程引擎请在运行它的主机上管理。
 
 ## 改配置后如何生效
 
@@ -78,7 +77,16 @@ mira-engine restart
 mira-engine status
 ```
 
-不要把 `start` 当作重启。普通配置变更也不需要卸载并重装服务。UI 保存运行配置可能提供应用/重启行为，以当前窗口提示为准。
+旧版 macOS 的 `start` 曾会强制重启。0.6.0 对已启动的服务只做检查；普通配置变更无需重新注册。
+
+## 为什么换个端口仍然启动失败？
+
+同一份数据目录（`MIRA_HOME`，默认为 `~/.mira`）只能有一个引擎在运行。系统服务、手动启动和 SSH 连接可能用的是同一份数据。
+
+- 退出码 `3`：已有引擎占用数据目录。先核对提示里的主机和端口，能复用就直接连接。
+- 退出码 `4`：端口被占用。先确认是哪个服务，不要随意结束其他程序。
+
+不要手动删除 `engine.lease` 或锁文件来启动第二份引擎。需要切换启动方式时，先正常停止原实例。
 
 ## 独立启动的 gateway
 
@@ -97,14 +105,10 @@ Windows 旧 detached gateway 可能不能可靠接收优雅停止信号。确认
 
 ## 日志、诊断、升级与卸载
 
-```bash
-mira-engine logs
-mira-engine doctor
-mira-engine doctor --export
-mira-engine upgrade --package mira-engine
-mira-engine uninstall-service
-```
-
-日志在 `~/.mira/logs/agent-service.log`，诊断包在 `~/.mira/runtime/diagnostics/`。升级路径取决于 Python 安装还是桌面 bundle；bundle 用户优先使用匹配版本的桌面更新，详见 [打包与发布](./release-and-package.md)。
-
-确认运行实例与配置归属后再清理故障状态。不要仅凭 PID 文件或同名进程就删除锁、强杀进程；先查看 `status`、端口和诊断信息。
+| 要做什么 | 操作 |
+| --- | --- |
+| 看最近日志 | `mira-engine logs`，默认服务日志为 `~/.mira/logs/agent-service.log` |
+| 检查服务 | `mira-engine doctor` |
+| 导出诊断文件 | `mira-engine doctor --export`，默认保存在 `~/.mira/runtime/diagnostics/`。分享前先检查隐私信息 |
+| 更新桌面或引擎 | 根据安装方式选择 [升级步骤](./release-and-package.md#upgrade)，不要用 pip 更新整合包 |
+| 永久移除自己注册的服务 | 确认任务结束后先用 `mira-engine stop`，再用 `mira-engine uninstall-service`。这不是删除项目或清空配置的操作 |
