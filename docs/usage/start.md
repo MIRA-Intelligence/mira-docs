@@ -14,6 +14,8 @@ import {
 
 第一次用 Mira，选 **在这台电脑上用**。下载带引擎的桌面安装包，登录 Mira 账号或接入自己的模型，发一条消息就能检查是否装好。
 
+喜欢边看边操作？打开 **MIRA Academy** 的[安装与第一次对话](/academy#start)。如果已有 API Key，可直接看[用自己的密钥配置模型](/academy#models)。
+
 本文对应 **2026 年 12 月 17 日发布的桌面版和引擎 0.6.0 正式版**。已经安装了旧版？先看 [升级说明](../deployment/release-and-package.md#upgrade)。
 
 <ScenarioPickerProvider defaultScenario="desktop-local">

@@ -1,0 +1,64 @@
+WEBVTT
+
+00:00:00.100 --> 00:00:07.950
+Already have an API key? Connect your own
+provider using DeepSeek as an example.
+
+00:00:08.250 --> 00:00:16.200 line:18%
+Choose Use my own API key on the welcome screen.
+You can also open Providers from the app.
+
+00:00:16.500 --> 00:00:23.550
+Click the four-square Providers icon. Never paste
+a key into chat.
+
+00:00:23.850 --> 00:00:29.650
+Select the provider that issued your key on the
+left. Check that the provider is enabled.
+
+00:00:29.950 --> 00:00:38.000
+Paste the key into the API Key field. This demo
+uses a dummy value. Keep real keys out of
+recordings.
+
+00:00:38.300 --> 00:00:47.500
+Keep the default base URL for the official
+service. For a compatible endpoint, use the URL
+from your provider.
+
+00:00:47.800 --> 00:00:55.550 line:18%
+Test the connection for an existing provider.
+Save a newly created custom provider before
+testing.
+
+00:00:55.850 --> 00:01:04.150
+Click Save at the top right. Testing can use
+draft values; fetching models uses saved
+settings.
+
+00:01:04.450 --> 00:01:12.250 line:18%
+Click Fetch from provider. This lists models
+without choosing the one you’ll use.
+
+00:01:12.550 --> 00:01:23.000 line:18%
+Find a model you can use and click Add. If
+listing is unavailable, enter the exact model ID
+manually.
+
+00:01:23.300 --> 00:01:30.150 line:18%
+Click Set as primary in the model row. Check that
+the primary badge moves to your selection.
+
+00:01:30.450 --> 00:01:37.250
+Save once more. Adding a model to your list does
+not necessarily switch the current one.
+
+00:01:37.550 --> 00:01:45.100 line:38%
+Send a short test question in Quick Chat. A
+successful connection test does not guarantee
+inference access.
+
+00:01:45.400 --> 00:01:55.700
+For a permission error, check your plan and model
+ID. If the key fails, verify that it belongs to
+this endpoint.

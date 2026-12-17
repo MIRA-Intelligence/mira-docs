@@ -1,0 +1,70 @@
+[
+  {
+    "id": "start",
+    "duration": 117.3,
+    "chapters": [
+      {
+        "start": 0.0,
+        "zh": "选择桌面安装包",
+        "en": "Choose the installer"
+      },
+      {
+        "start": 40.75,
+        "zh": "登录与选择主模型",
+        "en": "Sign in and select a model"
+      },
+      {
+        "start": 86.05,
+        "zh": "验证第一条消息",
+        "en": "Check your first reply"
+      }
+    ]
+  },
+  {
+    "id": "models",
+    "duration": 115.9,
+    "chapters": [
+      {
+        "start": 0.0,
+        "zh": "找到供应商与凭据",
+        "en": "Find your provider"
+      },
+      {
+        "start": 47.7,
+        "zh": "测试、保存和拉取",
+        "en": "Test, save and fetch"
+      },
+      {
+        "start": 83.2,
+        "zh": "切换并验证",
+        "en": "Switch and verify"
+      }
+    ]
+  },
+  {
+    "id": "team",
+    "duration": 125.45,
+    "chapters": [
+      {
+        "start": 0.0,
+        "zh": "准备练习与开启团队",
+        "en": "Set up the exercise"
+      },
+      {
+        "start": 38.5,
+        "zh": "让执行者计算",
+        "en": "Ask the Student to calculate"
+      },
+      {
+        "start": 64.5,
+        "zh": "让评审员检查结论",
+        "en": "Ask the Critic to check the claim"
+      },
+      {
+        "start": 90.55,
+        "zh": "解释差异与下一步",
+        "en": "Explain the reversal"
+      }
+    ]
+  }
+]

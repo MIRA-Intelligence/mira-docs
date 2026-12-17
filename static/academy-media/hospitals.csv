@@ -1,0 +1,5 @@
+hospital,severity,recovered,total
+X,mild,81,90
+X,severe,4,10
+Y,mild,10,10
+Y,severe,45,90

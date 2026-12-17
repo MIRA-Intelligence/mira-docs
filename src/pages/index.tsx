@@ -60,6 +60,15 @@ function HomepageHero(): ReactNode {
         <div className={styles.heroCtas}>
           <Link
             className={clsx("button button--primary button--lg", styles.heroCtaPrimary)}
+            to="/academy"
+          >
+            <span aria-hidden="true">▶ </span>
+            <Translate id="homepage.hero.cta.academy" description="Academy video lessons">
+              视频教程
+            </Translate>
+          </Link>
+          <Link
+            className={clsx("button button--lg", styles.heroCtaSecondary)}
             to="/docs/usage/start"
           >
             <Translate id="homepage.hero.cta.quickstart" description="Quickstart CTA button">

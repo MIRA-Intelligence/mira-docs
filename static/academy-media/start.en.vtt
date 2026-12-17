@@ -1,0 +1,63 @@
+WEBVTT
+
+00:00:00.100 --> 00:00:07.250
+Install MIRA, connect a model with your Mira
+account and send your first message.
+
+00:00:07.550 --> 00:00:16.000
+Open the download link below. For local use,
+choose a file with “bundle” in its name.
+
+00:00:16.300 --> 00:00:23.050
+On Apple silicon, open the DMG and drag MIRA into
+Applications.
+
+00:00:23.350 --> 00:00:31.900
+On Windows x64, extract the ZIP before running
+the installer. Follow the prompts and launch
+MIRA.
+
+00:00:32.200 --> 00:00:40.550
+Wait for the local engine to start. This welcome
+screen appears when model setup is needed and
+accounts are available.
+
+00:00:40.850 --> 00:00:49.600
+No API key? Click the blue sign-in button. If you
+dismissed this screen, use Sign in at the top
+right.
+
+00:00:49.900 --> 00:00:58.150
+Check the codes in the browser and the app.
+Approve only your own request, and only if both
+codes match.
+
+00:00:58.450 --> 00:01:08.850 line:18%
+Back in the app, choose Switch to Mira AI if
+prompted, or keep your previous model.
+
+00:01:09.150 --> 00:01:16.050
+Open the avatar menu and check the account.
+Regular credits and event credits are shown
+separately.
+
+00:01:16.350 --> 00:01:25.850
+To change models, open Providers, select Mira AI
+and fetch the list. Available models come first.
+
+00:01:26.150 --> 00:01:32.800 line:38%
+Open a new Quick Chat. Start with a short message
+that contains no private information.
+
+00:01:33.100 --> 00:01:39.950 line:38%
+Type “Reply only: connection OK.” Sending a
+message may use a small amount of credit.
+
+00:01:40.250 --> 00:01:46.600 line:38%
+Click Send. A reply confirms the app can actually
+reach the model.
+
+00:01:46.900 --> 00:01:57.100
+No reply? Check the engine connection, selected
+model and available credits. Once it works,
+you’re ready to start.

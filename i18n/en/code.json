@@ -377,6 +377,10 @@
     "message": "Sign in to Mira AI, bring your own model or connect to your lab server.",
     "description": "Hero subtitle, second line"
   },
+  "homepage.hero.cta.academy": {
+    "message": "Video tutorials",
+    "description": "Academy video lessons"
+  },
   "homepage.hero.cta.quickstart": {
     "message": "Quick start →",
     "description": "Quickstart CTA button"

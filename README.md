@@ -12,6 +12,7 @@
 | --- | --- |
 | 文档总览 | [`docs/README.md`](docs/README.md) |
 | Web 首页 | [`docs/index.mdx`](docs/index.mdx) |
+| MIRA Academy 视频课 | [课程计划和制作说明](scripts/academy/README.md) · [官网页面](src/pages/academy.tsx) |
 | 快速开始 | [`docs/usage/start.md`](docs/usage/start.md) |
 | 信息架构 | [`docs/usage/information-architecture.md`](docs/usage/information-architecture.md) |
 | UI 功能 | [`docs/usage/ui/`](docs/usage/ui/) |
