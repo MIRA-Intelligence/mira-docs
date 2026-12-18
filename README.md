@@ -77,7 +77,9 @@ node scripts/check-mermaid.mjs   # 解析所有 *.md/*.mdx 中的 mermaid 块，
 push -> npm ci -> npm run build -> peaceiris/actions-gh-pages -> mira-intelligence.github.io:main
 ```
 
-若配置 Tencent SSH Secrets，同一工作流还会调用 rsync 更新 Tencent Cloud；本地脚本 `scripts/deploy-tencent-docs.sh` 是手动入口。
+在 `main` 上，若配置 Tencent SSH Secrets，同一工作流还会调用 rsync 更新 Tencent Cloud；本地脚本 `scripts/deploy-tencent-docs.sh` 是手动入口。
+
+若只需在 GitHub Pages 先行查看，从包含上述工作流的功能分支手动运行 `gh workflow run deploy.yml --ref <分支名>`。这会更新**公开的 github.io 站点**，不会创建独立的预览网址，也不会更新腾讯云。下一次主线发布会重新同步两个站点。
 
 产物被跨仓推送到 [`mira-intelligence.github.io`](https://github.com/MIRA-Intelligence/mira-intelligence.github.io) 仓库的 `main` 分支，由其 GitHub Pages 托管到根域名。认证用 `PAGES_DEPLOY_KEY` Secret（SSH deploy key，只对目标仓库有写权限）。
 
