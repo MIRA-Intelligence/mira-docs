@@ -1,0 +1,41 @@
+WEBVTT
+
+00:00:00.100 --> 00:00:07.800
+Why can two summaries of one dataset disagree?
+Let's calculate and plot both.
+
+00:00:08.100 --> 00:00:20.450
+Download hospitals.csv. The four rows are
+fictional. The last two columns are recoveries
+and total admissions.
+
+00:00:20.750 --> 00:00:31.100 line:38%
+Use a folder the engine can read. Substitute its
+path and ask Mira to check row counts and
+denominators first.
+
+00:00:31.400 --> 00:00:40.800 line:38%
+Ask for counts and formulas. Pool the numerators
+and denominators before dividing.
+
+00:00:41.100 --> 00:00:51.400
+For X, add 81 and 4 recoveries and divide by 90
+plus 10 admissions. The result is 85%.
+
+00:00:51.700 --> 00:01:02.950
+A simple average gives X 65%. This assumes equal
+weights; it is not the observed overall rate.
+
+00:01:03.250 --> 00:01:15.100 line:38%
+Plot both hospitals side by side, start the axis
+at zero, label each percentage and mark the
+hypothetical group.
+
+00:01:15.400 --> 00:01:26.900
+This reference chart was computed from the CSV.
+Compare the numbers, not the colors.
+
+00:01:27.200 --> 00:01:38.000
+Open the exported table and image. If values
+differ, check whether an equal-weight average
+replaced the pooled rate.

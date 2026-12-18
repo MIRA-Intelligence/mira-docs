@@ -126,7 +126,7 @@ const config = {
         items: [
           { to: "/docs", label: "文档", position: "left" },
           { to: "/docs/usage/start", label: "快速开始", position: "left" },
-          { to: "/academy", label: "MIRA Academy", position: "left" },
+          { to: "/academy", label: "Academy", position: "left" },
           {
             // MIRA Hub 技能市场：同一标签页直接打开，蓝色突出（样式见 custom.css）。
             href: "https://hub.mira-intelligence.com/",
@@ -155,7 +155,7 @@ const config = {
             items: [
               { label: "首页", to: "/docs" },
               { label: "快速开始", to: "/docs/usage/start" },
-              { label: "MIRA Academy", to: "/academy" },
+              { label: "Academy", to: "/academy" },
               { label: "核心概念", to: "/docs/concepts" },
               { label: "CLI 参考", to: "/docs/cli-reference" },
             ],

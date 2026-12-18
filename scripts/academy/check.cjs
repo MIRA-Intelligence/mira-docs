@@ -2,12 +2,13 @@
 const assert = require('node:assert/strict')
 const { chromium } = require('playwright')
 const lessons = require('../../src/data/academy.json')
-const scripts = require('./lessons.json')
+const scripts = [...require('./lessons.json'), ...require('./research.json')]
+assert.deepEqual(lessons.map(l=>l.id), scripts.map(l=>l.id))
 const origin = new URL(process.argv[2] || 'http://127.0.0.1:3346').origin
 
 async function test(browser, locale, width) {
   const page = await browser.newPage({ viewport: {width, height: 900}, colorScheme: width < 500 ? 'dark' : 'light' })
-  page.setDefaultTimeout(25000)
+  page.setDefaultTimeout(origin.startsWith('https:') ? 120000 : 25000)
   const errors = []
   page.on('pageerror', err => errors.push(err.message))
   page.on('response', res => {
@@ -20,7 +21,7 @@ async function test(browser, locale, width) {
   const ready = async id => {
     await page.waitForFunction(x => {
       const v = document.querySelector('video')
-      return v?.currentSrc.endsWith(`/${x}.mp4`) && v.readyState >= 1
+      return v?.currentSrc && new URL(v.currentSrc).pathname.endsWith(`/${x}.mp4`) && v.readyState >= 1
     }, id)
     assert.equal(await video.count(),1)
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
@@ -31,6 +32,13 @@ async function test(browser, locale, width) {
   for (const lesson of lessons) {
     await page.locator(`main nav a[href$="#${lesson.id}"]`).click()
     await ready(lesson.id)
+    assert.equal(await video.evaluate(v=>new URL(v.currentSrc).searchParams.get('v')),lesson.revision)
+    for(const download of await page.locator('main a[download][href*="/practice/"]').all()) {
+      const url = await download.getAttribute('href')
+      const response = await page.request.get(new URL(url,origin).href)
+      assert.equal(response.status(),200,url)
+      assert.ok(!response.headers()['content-type']?.includes('text/html'),url)
+    }
     assert.equal(await video.evaluate(v=>v.paused),true)
     assert.ok(Math.abs(await video.evaluate(v=>v.duration)-lesson.duration)<0.15)
     const chapters=page.locator('main aside section button')
@@ -61,15 +69,15 @@ async function test(browser, locale, width) {
       assert.ok(start>=(i?tracks[0][i-1][1]:0) && start<end && end<=lesson.duration)
     }
     const copy=page.locator('main button[aria-label^="复制:"],main button[aria-label^="Copy:"]')
-    assert.equal(await copy.count(),lesson.id==='team'?3:1)
+    assert.equal(await copy.count(),({team:3,literature:2,csv:2,project:2,paper2mcp:2})[lesson.id] ?? 1)
     await copy.first().click()
     await page.waitForFunction(()=>document.querySelector('button[aria-label^="已复制:"],button[aria-label^="Copied:"]') || window.getSelection().toString().length>0)
     console.log(locale,width,lesson.id,lesson.duration,'seconds',count,'cues per language')
   }
   await page.goBack()
-  await ready('models')
+  await ready(lessons.at(-2).id)
   await page.goForward()
-  await ready('team')
+  await ready(lessons.at(-1).id)
   assert.deepEqual(errors,[])
   await page.close()
 }

@@ -1,0 +1,53 @@
+WEBVTT
+
+00:00:00.100 --> 00:00:09.500
+Does wrapping research code change the result?
+Let's check with mean absolute error.
+
+00:00:09.800 --> 00:00:20.700
+Use the source ZIP for wrapping practice, or
+install the separate hand-written reference
+service first.
+
+00:00:21.000 --> 00:00:31.300
+The absolute errors are 2, 1 and 3. Their sum
+divided by three is 2. Keep this as a reference.
+
+00:00:31.600 --> 00:00:43.250 line:18%
+Extract the source into its own folder. In Quick
+Chat choose Skill and select paper2mcp, not
+paper-reproduce.
+
+00:00:43.550 --> 00:00:54.000 line:38%
+Replace the path with your source folder. Require
+the original function, not a rewrite, and test it
+on the same inputs.
+
+00:00:54.300 --> 00:01:05.800 line:18%
+A ZIP is not an installation. Use Review and
+install for a verified delivery. Investigate
+verification failures first.
+
+00:01:06.100 --> 00:01:16.750
+For this demo, switch to the hand-written
+reference bundle. Open MCP Servers and choose
+Install from bundle.
+
+00:01:17.050 --> 00:01:26.200 line:18%
+Choose mae-mcp.zip and click Read to inspect the
+plan before installation.
+
+00:01:26.500 --> 00:01:35.650 line:18%
+Check server.py and Python 3.11. Install only if
+you trust the code, which runs with your
+permissions.
+
+00:01:35.950 --> 00:01:45.800 line:18%
+Test the connection. Open the tool runner, switch
+to JSON mode, paste the example arguments and
+click Run.
+
+00:01:46.100 --> 00:01:56.250
+The reference function and tool both returned 2,
+matching the hand calculation. This verifies a
+test case, not an entire paper.

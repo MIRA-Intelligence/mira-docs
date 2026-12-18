@@ -1,63 +1,57 @@
 WEBVTT
 
-00:00:00.100 --> 00:00:07.250
-Install MIRA, connect a model with your Mira
-account and send your first message.
+00:00:00.100 --> 00:00:07.600
+New to Mira? Let's install it and get your first
+reply.
 
-00:00:07.550 --> 00:00:16.000
-Open the download link below. For local use,
-choose a file with “bundle” in its name.
+00:00:07.900 --> 00:00:17.650
+Open the download link below. Choose a bundle for
+local use. It includes the engine.
 
-00:00:16.300 --> 00:00:23.050
-On Apple silicon, open the DMG and drag MIRA into
-Applications.
+00:00:17.950 --> 00:00:25.950
+On an Apple silicon Mac, open the first file and
+drag Mira into Applications.
 
-00:00:23.350 --> 00:00:31.900
-On Windows x64, extract the ZIP before running
-the installer. Follow the prompts and launch
-MIRA.
+00:00:26.250 --> 00:00:34.100
+On Windows x64, extract the second file before
+running the installer.
 
-00:00:32.200 --> 00:00:40.550
-Wait for the local engine to start. This welcome
-screen appears when model setup is needed and
-accounts are available.
+00:00:34.400 --> 00:00:43.050
+Let the engine start. When the welcome screen
+appears, it's time to choose a model.
 
-00:00:40.850 --> 00:00:49.600
-No API key? Click the blue sign-in button. If you
-dismissed this screen, use Sign in at the top
-right.
+00:00:43.350 --> 00:00:53.900
+No API key? Use the blue button to sign in with
+Mira, or select Sign in at the top right.
 
-00:00:49.900 --> 00:00:58.150
-Check the codes in the browser and the app.
-Approve only your own request, and only if both
-codes match.
+00:00:54.200 --> 00:01:04.700
+Compare the codes in the browser and the app.
+Only approve a matching request you started.
 
-00:00:58.450 --> 00:01:08.850 line:18%
-Back in the app, choose Switch to Mira AI if
-prompted, or keep your previous model.
+00:01:05.000 --> 00:01:13.100 line:18%
+Back in Mira, choose Switch to Mira AI if
+prompted. Signing in alone may not switch models.
 
-00:01:09.150 --> 00:01:16.050
-Open the avatar menu and check the account.
-Regular credits and event credits are shown
-separately.
+00:01:13.400 --> 00:01:21.200
+Open your avatar menu. Regular and event credits
+are shown separately.
 
-00:01:16.350 --> 00:01:25.850
-To change models, open Providers, select Mira AI
-and fetch the list. Available models come first.
+00:01:21.500 --> 00:01:31.900
+Open Providers, select Mira AI and fetch the
+list. Available models appear first.
 
-00:01:26.150 --> 00:01:32.800 line:38%
-Open a new Quick Chat. Start with a short message
-that contains no private information.
+00:01:32.200 --> 00:01:39.050 line:38%
+An avatar confirms sign-in. Open a new Quick Chat
+to check the model itself.
 
-00:01:33.100 --> 00:01:39.950 line:38%
-Type “Reply only: connection OK.” Sending a
-message may use a small amount of credit.
+00:01:39.350 --> 00:01:48.000 line:38%
+Type “Reply only: connection OK.” No personal
+information is needed.
 
-00:01:40.250 --> 00:01:46.600 line:38%
-Click Send. A reply confirms the app can actually
-reach the model.
+00:01:48.300 --> 00:01:54.500 line:38%
+Click Send. This makes a real model request and
+may use some credits.
 
-00:01:46.900 --> 00:01:57.100
-No reply? Check the engine connection, selected
-model and available credits. Once it works,
-you’re ready to start.
+00:01:54.800 --> 00:02:04.400
+Got a reply? You're ready. Otherwise check your
+engine, primary model and available credits.

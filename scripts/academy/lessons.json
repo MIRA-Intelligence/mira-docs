@@ -5,24 +5,24 @@
     "subtitle": "从选择安装包到收到第一条回复",
     "chapters": [
       {"zh":"选择桌面安装包","en":"Choose the installer","steps":[
-        ["cover","第一次使用","这节课，我们从安装开始，用米拉账号接入模型，再发出第一条消息。","Install MIRA, connect a model with your Mira account and send your first message."],
-        ["download","本机使用，选择 Bundle","打开课程下方的下载链接。在自己的电脑上使用，请选名字里带有 Bundle 的安装包。","Open the download link below. For local use, choose a file with “bundle” in its name."],
-        ["mac","苹果芯片 Mac","苹果芯片的电脑，打开磁盘映像，把米拉拖进应用程序文件夹。","On Apple silicon, open the DMG and drag MIRA into Applications."],
-        ["windows","Windows x64","在 Windows 上，先全部解压，再打开里面的安装程序。按提示安装，然后启动桌面应用。","On Windows x64, extract the ZIP before running the installer. Follow the prompts and launch MIRA."],
-        ["welcome","等本机引擎就绪","首次启动时，先等本机引擎准备好。还没配置模型，就会看到这个欢迎窗口。","Wait for the local engine to start. This welcome screen appears when model setup is needed and accounts are available."]
+        ["cover","第一次使用","第一次用米拉，咱们先做一件小事。把它装好，看看能不能收到第一条回复。","New to Mira? Let's install it and get your first reply."],
+        ["download","本机使用，选择 Bundle","点开视频下方的下载链接。想在自己的电脑上用，认准文件名里的 Bundle，它已经把引擎打包好了。","Open the download link below. Choose a bundle for local use. It includes the engine."],
+        ["mac","苹果芯片 Mac","用苹果芯片的 Mac，下载上面这个文件。双击打开，把米拉拖进应用程序文件夹。","On an Apple silicon Mac, open the first file and drag Mira into Applications."],
+        ["windows","Windows x64","如果你用的是 Windows，选下面这个压缩包。先全部解压，再双击里面的安装程序。","On Windows x64, extract the second file before running the installer."],
+        ["welcome","等本机引擎就绪","第一次打开，给引擎一点准备时间。看到这个欢迎窗口了吗？接下来，咱们选一个模型。","Let the engine start. When the welcome screen appears, it's time to choose a model."]
       ]},
       {"zh":"登录与选择主模型","en":"Sign in and select a model","steps":[
-        ["signin","用 Mira 账号登录","没有接口密钥，就点蓝色的登录按钮。如果已经关掉了这个窗口，也可以点右上角的登录。","No API key? Click the blue sign-in button. If you dismissed this screen, use Sign in at the top right."],
-        ["login","先核对登录码","浏览器打开后，核对两边的登录码。只有自己发起、而且号码一致时，才确认。","Check the codes in the browser and the app. Approve only your own request, and only if both codes match."],
-        ["switch","登录不等于切换模型","回到桌面。如果提示切换主模型，请选择切换到米拉智能服务。想继续使用原模型，就选保持不变。","Back in the app, choose Switch to Mira AI if prompted, or keep your previous model."],
-        ["balance","确认账号和余额","点右上角的头像，核对账号。普通积分和限时积分是分开显示的。","Open the avatar menu and check the account. Regular credits and event credits are shown separately."],
-        ["eligible","确认哪些模型能用","如果还要换模型，打开模型供应商，选择米拉的服务，再拉取列表。可用的模型排在前面。","To change models, open Providers, select Mira AI and fetch the list. Available models come first."]
+        ["signin","用 Mira 账号登录","还没有 API Key？没关系。点这个蓝色按钮，用米拉账号登录就行。窗口关掉了，也可以点右上角的登录。","No API key? Use the blue button to sign in with Mira, or select Sign in at the top right."],
+        ["login","先核对登录码","浏览器会打开一个新页面。先别急着确认，看看两边的登录码，是不是一样？不是你发起的，就别点。","Compare the codes in the browser and the app. Only approve a matching request you started."],
+        ["switch","登录不等于切换模型","回到米拉。如果这里问你要不要切换主模型，想用米拉 AI，就点左边的按钮。","Back in Mira, choose Switch to Mira AI if prompted. Signing in alone may not switch models."],
+        ["balance","确认账号和余额","现在点开右上角的头像。瞧，普通积分和限时积分是分开显示的。","Open your avatar menu. Regular and event credits are shown separately."],
+        ["eligible","确认哪些模型能用","想知道能用哪些模型？打开模型供应商，选米拉 AI，再点从供应商拉取。可用的排在最前面。","Open Providers, select Mira AI and fetch the list. Available models appear first."]
       ]},
       {"zh":"验证第一条消息","en":"Check your first reply","steps":[
-        ["chat","打开一条新对话","回到对话，新建一条快速对话。先用一句不含个人资料的短消息测试。","Open a new Quick Chat. Start with a short message that contains no private information."],
-        ["type","输入短消息","输入，请只回答连接正常。发送会调用模型，可能消耗少量积分。","Type “Reply only: connection OK.” Sending a message may use a small amount of credit."],
-        ["send","点击发送","点发送。收到正常回复，才说明从桌面到模型的请求已经跑通。","Click Send. A reply confirms the app can actually reach the model."],
-        ["reply","核对结果","没有收到回复？先看引擎是否连接，再核对主模型和可用积分。已经成功的话，就可以开始研究了。","No reply? Check the engine connection, selected model and available credits. Once it works, you’re ready to start."]
+        ["chat","打开一条新对话","头像有了，模型就能用了吗？咱们回到对话，开一条新的快速对话试试。","An avatar confirms sign-in. Open a new Quick Chat to check the model itself."],
+        ["type","输入短消息","在这里输入，请只回答，连接正常。用这句话测试就够了，不需要发任何个人资料。","Type “Reply only: connection OK.” No personal information is needed."],
+        ["send","点击发送","点发送。这一步会真的调用模型，可能会用掉一点积分。","Click Send. This makes a real model request and may use some credits."],
+        ["reply","核对结果","收到回复了？那就可以开始了。如果没收到，先看引擎有没有连上，再核对主模型和积分余额。","Got a reply? You're ready. Otherwise check your engine, primary model and available credits."]
       ]}
     ]
   },
@@ -32,24 +32,24 @@
     "subtitle":"用 API Key 完成配置、拉取与验证",
     "chapters":[
       {"zh":"找到供应商与凭据","en":"Find your provider","steps":[
-        ["cover","使用自己的 API Key","已经有模型服务的密钥？这节课用深度求索演示，怎样把自己的模型接入米拉。","Already have an API key? Connect your own provider using DeepSeek as an example."],
-        ["own","进入模型供应商","在欢迎页选择使用自己的密钥。已经进入应用，也可以从顶部工具栏打开同一页面。","Choose Use my own API key on the welcome screen. You can also open Providers from the app."],
-        ["providerIcon","找到四格图标","找到顶部的四格图标，点开模型供应商。不要把密钥直接发到聊天框。","Click the four-square Providers icon. Never paste a key into chat."],
-        ["provider","选对供应商","在左边选中你购买服务的供应商。右边的启用开关要打开。","Select the provider that issued your key on the left. Check that the provider is enabled."],
-        ["key","填写 API Key","把密钥粘贴到专用输入框。画面中使用的是演示值，录屏时不要展示真实密钥。","Paste the key into the API Key field. This demo uses a dummy value. Keep real keys out of recordings."],
-        ["base","核对 API Base","使用官方服务时，按提示保留默认地址。使用兼容接口时，请填写服务商提供的完整地址。","Keep the default base URL for the official service. For a compatible endpoint, use the URL from your provider."]
+        ["cover","使用自己的 API Key","已经有自己的 API Key，怎么在米拉里用呢？咱们拿 DeepSeek 试一下。","Already have an API key? Let's connect DeepSeek to Mira."],
+        ["own","进入模型供应商","第一次打开米拉，在欢迎页下方，选使用我自己的 API Key。","On the welcome screen, choose Use my own API key."],
+        ["providerIcon","找到四格图标","已经关掉欢迎页了？点顶部这个四格图标，也能打开模型供应商。","Already past the welcome screen? Click the four-square Providers icon."],
+        ["provider","选对供应商","先看左边，选给你发密钥的那家服务商。再看右边，确认开关已经打开。","Choose the provider that issued your key. Check that it is enabled on the right."],
+        ["key","填写 API Key","密钥就粘贴到这一栏。千万别发到聊天框，也别把真实密钥截进图片里。","Paste the key here. Never send it in chat or include it in a screenshot."],
+        ["base","核对 API Base","下边这个地址怎么填？用官方服务，按提示留空就好。用其他兼容服务，就填对方提供的接口地址。","For the official service, keep the default. For a compatible service, enter its API base URL."]
       ]},
       {"zh":"测试、保存和拉取","en":"Test, save and fetch","steps":[
-        ["test","检查连接","已有的供应商可以先测试连接。新建的自定义供应商，要先保存，再进行测试。","Test the connection for an existing provider. Save a newly created custom provider before testing."],
-        ["save","先保存凭据","点击右上角的保存。测试能使用刚输入的内容，而拉取模型需要已经保存的配置。","Click Save at the top right. Testing can use draft values; fetching models uses saved settings."],
-        ["fetch","从供应商拉取","再点从供应商拉取。这个操作是查看列表，还没有决定接下来使用哪个模型。","Click Fetch from provider. This lists models without choosing the one you’ll use."],
+        ["test","检查连接","现在点测试连接。这里有个例外，如果是刚刚新建的自定义供应商，得先保存，才能测试。","Click Test connection. A new custom provider must be saved before you test it."],
+        ["save","先保存凭据","测试通过了，记得点右上角的保存。为什么要多点这一下呢？","Once the test passes, click Save at the top right. Why is this extra step important?"],
+        ["fetch","从供应商拉取","因为拉取模型用的是已经保存的配置。现在点从供应商拉取，看看右边出现了什么。","Fetching models uses your saved settings. Click Fetch from provider and look at the list on the right."],
         ["add","添加可用的模型","在可用模型列表里，找到你有权限的模型，点击添加。如果列表不可用，可以手动填写准确的模型编号。","Find a model you can use and click Add. If listing is unavailable, enter the exact model ID manually."]
       ]},
       {"zh":"切换并验证","en":"Switch and verify","steps":[
-        ["primary","设为主模型","在模型行点击设为主模型。检查标记是否移到了刚刚选择的模型上。","Click Set as primary in the model row. Check that the primary badge moves to your selection."],
+        ["primary","设为主模型","模型加进来了，不过，还差一步。在你想用的模型右边，点设为主模型。","Adding the model is only the first step. Click Set as primary beside the model you want."],
         ["saved","保存模型选择","再保存一次。只把模型加到列表里，并不一定会切换当前模型。","Save once more. Adding a model to your list does not necessarily switch the current one."],
-        ["askModel","用一条消息验证","回到快速对话，发一条简短的问题。连接测试成功不代表一定有推理权限。","Send a short test question in Quick Chat. A successful connection test does not guarantee inference access."],
-        ["modelReply","检查实际回复","如果提示没有权限，先核对模型编号和套餐。密钥错误时，检查它和接口地址是不是来自同一家服务。","For a permission error, check your plan and model ID. If the key fails, verify that it belongs to this endpoint."]
+        ["askModel","用一条消息验证","回到快速对话，咱们试着问，十七加二十五等于多少？只回答数字。","In a new Quick Chat ask: What is 17 plus 25? Reply with just the number."],
+        ["modelReply","检查实际回复","四十二，答对了。能拉取列表，不一定能发起推理。所以换了模型，最好都像这样，实际问一句。","The answer is 42. Listing a model does not guarantee inference access. Always try a real message."]
       ]}
     ]
   },
@@ -59,11 +59,11 @@
     "subtitle":"三轮提问，找出总体数字背后的差异",
     "chapters":[
       {"zh":"准备练习与开启团队","en":"Set up the exercise","steps":[
-        ["cover","团队复核","总体康复率更高，能说明每组的表现都更好吗？我们请三个角色一起复核。","Does a higher overall recovery rate mean better results in every group? Ask three AI roles to review the data."],
+        ["cover","团队复核","两家医院，一家总体康复率更高，可分开一看，每一组都是另一家更高。这是怎么算出来的？","One hospital leads overall but trails in both groups. How can that happen?"],
         ["data","先读懂四组数据","这是两家虚构医院的练习数据。每个分数，分子是康复人数，分母是收治人数。","Here are two fictional hospitals. Each fraction shows recoveries over total cases."],
         ["data2","不需要上传文件","课程下面可以下载数据，也能直接复制带数字的提示词。这里我们只用提示词。","Download the data or copy the prompt containing all four counts. No upload is required."],
-        ["teamButton","选择团队模式","新建快速对话，在上方选择团队。三个角色可以共用一个模型。","Open a new Quick Chat and select Team. One model is enough for all three roles."],
-        ["mention","一次点名一个角色","在输入框里输入艾特符号，选择执行者。一次只点名一个角色。","Type @ in the composer and choose Student. Address just one role at a time."]
+        ["teamButton","选择团队模式","开一条快速对话，点上面的团队。看到这三位成员了吗？用一个模型就能组队。","Open a Quick Chat and choose Team. All three roles can use the same model."],
+        ["mention","一次点名一个角色","在输入框里敲一个艾特，选执行者。咱们一次请一位发言。","Type @ and choose Student. Ask one role at a time."]
       ]},
       {"zh":"让执行者计算","en":"Ask the Student to calculate","steps":[
         ["student","第一轮：执行者","把四组人数和计算要求放在同一条消息里。请执行者先合计人数，再算总体比例。","Send the counts and instructions together. Ask the Student to add the counts before calculating the overall rates."],
@@ -71,14 +71,14 @@
         ["totals","总体：85% 与 55%","只看总体数字，第一家高了三十个百分点。暂停一下，试着把轻症和重症分开算。","X leads by 30 percentage points overall. Pause here and calculate mild and severe cases separately."]
       ]},
       {"zh":"让评审员检查结论","en":"Ask the Critic to check the claim","steps":[
-        ["critic","第二轮：评审员","等这一轮结束，单独点名评审员，问它，总体更高是不是代表每组都更好？","Wait for the turn to finish. Ask the Critic whether the overall lead holds in each group."],
+        ["critic","第二轮：评审员","等它答完，咱们换个角度，问问评审员。总体更高，是不是每组都更好呢？","Wait for the reply, then ask the Critic whether the overall lead holds in each group."],
         ["criticReply","要求明确的复核意见","评审员平时可能保持安静。直接点名，可以让它针对这句话给出明确的审查意见。","The Critic can remain silent during automatic review. A direct mention requests an explicit answer."],
-        ["strata","分别查看两组","轻症是百分之九十对百分之百。重症是百分之四十对百分之五十。分开比较，两组都是第二家更高。","Mild cases: 90% versus 100%. Severe cases: 40% versus 50%. Y leads in both groups."]
+        ["strata","分别查看两组","看这两列。轻症，第二家领先十个百分点。重症呢？还是第二家领先十个百分点。","Look at the two columns. Y leads by ten percentage points for mild cases, and by ten for severe cases too."]
       ]},
       {"zh":"解释差异与下一步","en":"Explain the reversal","steps":[
         ["supervisor","第三轮：指导者","最后点名指导者，请它解释排名为什么反过来了，并指出还缺什么证据。","Ask the Supervisor to explain the reversal and identify the evidence that is still missing."],
         ["supervisorReply","区分现象与结论","第一家的轻症占九成，第二家只有一成。病例构成不同，不能只凭总体比例判断治疗效果。","Mild cases account for 90% at X but only 10% at Y. Overall rates alone cannot establish treatment effectiveness."],
-        ["weighted","自己再核算一次","如果让轻症和重症各占一半，第一家是百分之六十五，第二家是百分之七十五。","Giving the two groups equal weight yields 65% for X and 75% for Y."],
+        ["weighted","自己再核算一次","换个算法试试看。假设两边的轻症和重症都各占一半，第一家是百分之六十五，第二家是百分之七十五。","Try giving the groups equal weight at both hospitals. X gets 65% and Y gets 75%."],
         ["end","带走一条研究习惯","这就是辛普森悖论。下次比较两组数据，先检查分母和样本构成，再判断结论是否成立。","This is Simpson’s paradox. Before comparing outcomes, check the denominators and the makeup of each sample."]
       ]}
     ]

@@ -1,0 +1,105 @@
+[
+  {
+    "id":"literature","title":"找到原文，核对结论","subtitle":"选用文献检索技能，区分书目、摘要与正文",
+    "chapters":[
+      {"zh":"选技能，提一个可核对的问题","en":"Choose a skill and a claim","steps":[
+        ["cover","先找出处","搜到一篇论文的标题，能不能用它来支持自己的结论？咱们找一篇真实的统计学论文，亲手核对一下。","Can a title alone support a claim? Let's verify a real statistics paper."],
+        ["research","打开科研对话","先开一条快速对话，选科研。今天我们要找的，是辛普森在一九五一年发表的那篇论文。","Open Quick Chat and choose Research. We are looking for Simpson's 1951 paper."],
+        ["searchSkill","找到 literature-search","点输入框旁边的技能按钮，搜索英文的文献检索技能。选中它，看看输入框上方有没有多出一个标签。","Click Skill, search for literature-search and select it. Look for its tag above the composer."],
+        ["litPrompt","索要两个独立入口","把作者、年份和主题一起发过去。别只要一段总结，记得让米拉列出出版社和文献登记平台的链接。","Include the author, year and subject. Ask for links to the publisher and Crossref, not just a summary."]
+      ]},
+      {"zh":"核对题名、页码和年份","en":"Verify the citation","steps":[
+        ["citation","打开 DOI 核对原始记录","打开课下的核对清单，点进出版社页面。先逐项看题名、作者和页码，再比对这串文献标识。","Open the practice checklist and the publisher page. Compare the title, author, pages and DOI."],
+        ["dates","为什么会有两个年份？","你可能看到了两个年份。纸刊是一九五一年，网上发布是二零一八年。引用这篇论文，用的是纸刊年份。","The issue dates to 1951. Online publication was in 2018. Cite the original issue year."],
+        ["litCheck","把判断交给证据","接下来，换个问题。二阶交互作用为零，就能分别检验三个边际表吗？请米拉标出，答案是从哪儿看到的。","Does zero second-order interaction justify separate tests of the three marginal tables? Ask where the evidence appears."]
+      ]},
+      {"zh":"写下证据边界","en":"Record what you could verify","steps":[
+        ["evidence","有摘要，也不等于读过全文","公开摘要不支持刚才那个说法。注意，咱们核对的是摘要，还没有核对正文里的推导。","The public summary does not support that claim. We have not verified the full-text derivation."],
+        ["limits","留一张证据卡","最后，记下结论、证据位置和没能确认的内容。只有书目时，就写证据不足。别让模型猜页码。","Save the claim, evidence location and unresolved questions. Metadata alone is not enough. Never guess a page."]
+      ]}
+    ]
+  },
+  {
+    "id":"csv","title":"从 CSV 到分组柱状图","subtitle":"先核对分母，再用一张图解释差异",
+    "chapters":[
+      {"zh":"下载并核对四行数据","en":"Check the four input rows","steps":[
+        ["cover","从一份小表开始","同一份表，为什么换个算法，结论就反过来了？这次我们自己算一遍，再画成图。","Why can two summaries of one dataset disagree? Let's calculate and plot both."],
+        ["rawData","下载 hospitals.csv","下载课下这份练习表。只有四行，都是虚构的汇总人数。先认清最后两列，前面是康复人数，后面是总人数。","Download hospitals.csv. The four rows are fictional. The last two columns are recoveries and total admissions."],
+        ["csvPrompt","先让 Mira 复述输入","把文件放进引擎能读到的练习目录，替换提示词里的路径。先请米拉检查行数和分母，别着急画图。","Use a folder the engine can read. Substitute its path and ask Mira to check row counts and denominators first."]
+      ]},
+      {"zh":"分清总体和等权平均","en":"Compare pooled and equal weights","steps":[
+        ["csvCompute","让每个比例都能复算","接下来要求它把分子、分母和公式一起列出来。总体的算法，是把人数分别加起来，再相除。","Ask for counts and formulas. Pool the numerators and denominators before dividing."],
+        ["csvMath","自己算一列","看第一家。八十一加四，是八十五。九十加十，是一百。所以总体康复率是百分之八十五。","For X, add 81 and 4 recoveries and divide by 90 plus 10 admissions. The result is 85%."],
+        ["weighted","换成相同权重会怎样？","如果直接把轻症和重症两个比例平均，第一家就变成了百分之六十五。这是假设两组一样大，不是原来的总体。","A simple average gives X 65%. This assumes equal weights; it is not the observed overall rate."]
+      ]},
+      {"zh":"画图并检查交付文件","en":"Plot and check the files","steps":[
+        ["csvPlot","明确图表的读法","现在才开始画图。让两家医院并排显示，纵轴从零开始，每根柱子标出百分比。别忘了把假设值单独标出来。","Plot both hospitals side by side, start the axis at zero, label each percentage and mark the hypothetical group."],
+        ["ratesChart","对照脚本实算的参考图","这是用练习表实际算出的参考图。左边看总体，右边看分组和等权结果。先比较数字，颜色不必和这里一样。","This reference chart was computed from the CSV. Compare the numbers, not the colors."],
+        ["csvFiles","最后看文件，不只看回复","打开米拉生成的表格和图片，逐项对照课下的参考答案。数字不一致时，先检查有没有把等权平均当成总体。","Open the exported table and image. If values differ, check whether an equal-weight average replaced the pooled rate."]
+      ]}
+    ]
+  },
+  {
+    "id":"vault","title":"私密资料怎么用","subtitle":"检查模型、设置保险库、决定是否允许外发",
+    "chapters":[
+      {"zh":"先看模型会收到什么","en":"Check the model boundary","steps":[
+        ["cover","先别放真实材料","这节课，先别拿自己的私密文件来试。用一份虚构的笔记，我们一起看看，资料到底会发到哪里。","Use a fictional note, not a private file. Let's check where the information can go."],
+        ["termsButton","点击模型名旁的盾牌","在底部状态栏，找到模型名旁的盾牌。点开以后，分别看两个问题。会不会用于训练？会保留多久？","Select the shield by the model. Check training and retention separately."],
+        ["termsCard","私密不等于离线","不用于训练，不等于不留存。即使是私密会话，远程模型也会收到对话和读入的文件片段。","No training does not mean no retention. Even in a private session, a remote model receives the conversation and excerpts."],
+        ["vaultBoundary","资料不能离开内网怎么办？","如果规定资料不能离开内网，先确认模型和工具都在获准的环境里。只打开私密开关，还不够。","For restricted data, verify that both the model and tools run in an approved environment. Private mode alone is not enough."]
+      ]},
+      {"zh":"用虚构笔记试一次","en":"Practice with a fictional note","steps":[
+        ["vaultSettings","设置 → 保险库","点齿轮，打开保险库。可以用默认文件夹，也可以只添加一个练习目录。远程连接时，填的是引擎那台电脑上的路径。","Open Settings, then Vault. Use the default folder or add a practice folder on the engine machine."],
+        ["vaultChat","新建对话，再设为私密","把示例笔记放进保险库。另开一条快速对话，点输入框旁边的气泡。读完提示，再点设为私密。","Place the sample note in Vault. Open a new Quick Chat, click the speech bubble, read the warning and choose Make private."],
+        ["vaultPrompt","确认盾牌后再发送","确认图标变成了盾牌，再让米拉用保险库工具读取示例笔记。设成私密以后，这条会话不能再切回普通。","Look for the shield before asking Mira to read the note with Vault. This session cannot switch back to ordinary mode."]
+      ]},
+      {"zh":"检查工具外发和发送记录","en":"Review outbound requests","steps":[
+        ["vaultOutbound","外发前看清接收方","如果弹出外发请求，看看是哪个工具，要发到哪里，具体发什么。咱们只想整理笔记，不需要搜索，就点拒绝。","If prompted, check the tool, recipient and content. For this note-only exercise, decline an unnecessary search."],
+        ["vaultLog","在底部查看发送记录","最后，点底部的发送记录。分开核对模型请求和工具调用。拒绝一次工具外发，并不能撤回已经发给模型的内容。","Open the send log. Review model and tool requests separately. Denying a tool call cannot recall a previous model request."]
+      ]}
+    ]
+  },
+  {
+    "id":"project","title":"从对话到实验报告","subtitle":"保留原始材料，手动审核，选定结果再交付",
+    "chapters":[
+      {"zh":"从对话创建项目","en":"Turn a chat into a project","steps":[
+        ["cover","把分析留在项目里","讨论有了结果，怎么把这次分析留给下周的组会？咱们从一条快速对话开始。","How do you keep today's analysis for next week's meeting? Start from a Quick Chat."],
+        ["promote","转为研究项目","点右上角的转为研究项目。想补做一次分析，就选实验。如果手上已经有结果，也可以直接选结果交付。","Choose Convert to research project. Select Experiment to run more analysis or Delivery if you already have results."],
+        ["projectName","检查名称和保存位置","先核对项目名称和完整路径。转换后，原对话会从列表移走，完整内容会作为附件保存在项目里。","Check the project name and path. Conversion moves the full chat into the project as an attachment and removes it from the chat list."]
+      ]},
+      {"zh":"手动确认执行范围","en":"Review scope manually","steps":[
+        ["manualMode","从总览启动实验","如果要先看方案，再决定做不做，就在启动实验时选手动。自动模式下，有些问题会在倒计时结束后替你选择。","Choose Manual when launching from the overview if you want to review the plan. Timed prompts can pick a default in Auto."],
+        ["budget","限制次数和输入","看窗口下半部分。只填这次要读的输入路径。比如最多做两次，就把实验最大次数填成二。","Grant only the input paths you need. Set the experiment limit to two for this example."],
+        ["approval","看方案，再批准","在确认卡上，检查输入、对照和停止条件。有一项不合适，就选修改方案，把要求写清楚再提交。","Check inputs, controls and stopping criteria on the approval card. If needed, request a revision before approving."],
+        ["continueManual","继续还是汇总？","每次实验结束，先看结果和失败原因。想再做一次就继续，材料已经够了，就选结束并汇总。","After each experiment, inspect results and failures. Continue for one more run, or finish and summarize."]
+      ]},
+      {"zh":"选候选并导出报告","en":"Choose evidence and export","steps":[
+        ["branch","对比两个候选","回到项目总览，点不同候选查看差别。切换选择不会重跑实验。想保留两个版本，就从不同候选分别继续。","Compare candidates in the overview. Selection does not rerun an experiment. Continue separately to preserve branches."],
+        ["report","结果交付 → 实验报告","选好证据，再继续到结果交付。选择实验报告，写清受众、要对比的指标，还有哪些结论不能下。","Continue to Delivery and select Experiment report. Specify the audience, comparison and limits of the conclusions."],
+        ["reportCheck","打开文件核对","批准交付范围，等报告生成。打开文件，核对数字、证据和局限。没有实际数据时，不要把界面示例当成实验结果。","Approve the scope, then open the report and verify numbers, evidence and limitations. UI examples are not experimental results."]
+      ]}
+    ]
+  },
+  {
+    "id":"paper2mcp","title":"把研究代码做成工具","subtitle":"用一组手算样例，核对源码和 MCP 的输出",
+    "chapters":[
+      {"zh":"区分源码和参考包","en":"Source versus reference bundle","steps":[
+        ["cover","先准备一个能手算的例子","一段研究代码，变成工具以后，算出来的结果还一样吗？咱们用平均绝对误差，做个很小的验证。","Does wrapping research code change the result? Let's check with mean absolute error."],
+        ["twoZips","两个压缩包，别选错","课下有两个包。源码包用来练习封装。参考服务包是我们手写的答案，想先试安装，可以直接用它。","Use the source ZIP for wrapping practice, or install the separate hand-written reference service first."],
+        ["maeMath","先手算，再运行","三次预测，分别差了二、一、三。取绝对值，加起来除以三，得到二。先把这个答案记下来。","The absolute errors are 2, 1 and 3. Their sum divided by three is 2. Keep this as a reference."]
+      ]},
+      {"zh":"用 Paper2MCP 封装","en":"Wrap the source with Paper2MCP","steps":[
+        ["paperSkill","在快速对话中选择 paper2mcp","把源码解压到独立目录。开一条快速对话，点技能，选中画面里这个带数字二的技能。另一个是用来复核结果的。","Extract the source into its own folder. In Quick Chat choose Skill and select paper2mcp, not paper-reproduce."],
+        ["paperPrompt","要求复用原函数","把提示词里的目录换成实际路径。请米拉直接调用原函数，别重写算法，再用刚才那组数字做验证。","Replace the path with your source folder. Require the original function, not a rewrite, and test it on the same inputs."],
+        ["deliveryCard","有压缩包，还没安装","生成压缩包并不等于已经安装。看到工作流已验证，可以点检查并安装。要是验证失败，先看原因，不要跳过。","A ZIP is not an installation. Use Review and install for a verified delivery. Investigate verification failures first."]
+      ]},
+      {"zh":"安装并对照工具结果","en":"Install and verify the result","steps":[
+        ["mcpHub","用参考服务包跟练","下面改用手写的参考包，演示安装。点工具栏的插头，选从压缩包安装。选择服务包，而不是源码包。","For this demo, switch to the hand-written reference bundle. Open MCP Servers and choose Install from bundle."],
+        ["maeRead","选择服务 ZIP，点击读取","选中课下的服务压缩包，点击读取。先看安装计划，这一步还不会启动服务。","Choose mae-mcp.zip and click Read to inspect the plan before installation."],
+        ["maeInspect","核对入口与运行环境","核对入口文件和 Python 版本。安装会以你的权限执行代码。确认来源可信，再点安装。","Check server.py and Python 3.11. Install only if you trust the code, which runs with your permissions."],
+        ["maeCall","输入相同的两组数","安装后，测试连接。点调用工具，切到 JSON 模式，粘贴课下的两组数字，再点调用。","Test the connection. Open the tool runner, switch to JSON mode, paste the example arguments and click Run."],
+        ["maeProof","对照手算、源码和工具","参考包的原函数和工具都返回二，跟手算一致。这只验证了这组输入，不能当成复现了整篇论文。","The reference function and tool both returned 2, matching the hand calculation. This verifies a test case, not an entire paper."]
+      ]}
+    ]
+  }
+]

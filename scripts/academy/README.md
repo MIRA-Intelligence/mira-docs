@@ -9,16 +9,17 @@
 1. **P0 视频优先**：[首发三课](https://github.com/MIRA-Intelligence/mira-docs/issues/13)。
    `#start` 从选择安装包到收到首条回复，`#models` 区分测试、保存、拉取与实际推理，
    `#team` 用四组虚构数据比较总体与分层结论。前两节是不同的模型接入路径，可以任选一节再做团队练习。
-2. **后续视频**：Skill 与文献调研、Vault 与私密会话、从 CSV 到图表与报告，
-   再到完整研究项目、Paper2MCP、TotalSegmentator 和多机组网。各课提供可公开分发的材料；
-   没有实际验证的实验结果不作为成功演示。
+2. **P0 [科研实践五课](https://github.com/MIRA-Intelligence/mira-docs/issues/15)**：
+   `#literature` 文献核对、`#csv` 复算与绘图、`#vault` 私密资料、`#project` 研究报告、
+   `#paper2mcp` 研究代码封装。第 08 课使用 MIT 授权的教学源码和手写参考包，
+   不是从真实论文自动生成的服务。[查看验证记录](mini-mcp/README.md)。
 3. **P1 软件内教学**：[首次启动与跟练](https://github.com/MIRA-Intelligence/mira-docs/issues/14)。
    复用模型设置、课程链接与示例，按真实操作进度推进。能跳过、能重开，不自动消耗额度。
 
 ## 修改或重制视频
 
 官网只需 `npm run build`。`static/academy-media/` 中的成片、海报、字幕和练习文件直接发布；
-网站构建不必下载模型。`src/data/academy.json` 的时长与章节时间点由渲染脚本生成，不手工估算。
+网站构建不会访问语音服务。`src/data/academy.json` 中的时长、章节起点与媒体版本由渲染脚本生成。
 
 **素材与边界**：使用 `mira-ui` 标签 `v0.6.0` 的真实组件和隔离的模拟数据录制操作关键帧，
 结合光标、输入过程、界面高亮和讲解图表制作视频。账号、余额、模型测试、对话回复都是示范，
@@ -32,23 +33,29 @@
 ```bash
 npm install --prefix .drafts/recorder --no-save playwright
 export NODE_PATH="$PWD/.drafts/recorder/node_modules"
-node scripts/academy/capture.cjs
-
 uv venv --python 3.12 .drafts/academy-env
-uv pip install --python .drafts/academy-env/bin/python sherpa-onnx==2.0.4 numpy pillow
-(
-  cd .drafts
-  gh release download tts-models -R k2-fsa/sherpa-onnx -p kokoro-int8-multi-lang-v1_1.tar.bz2
-  echo '259c9c8bc906d6078e4e0570421885dabb68b539c2f970fcbb890a58eeaf3e9c  kokoro-int8-multi-lang-v1_1.tar.bz2' | shasum -a 256 -c - &&
-    tar -xjf kokoro-int8-multi-lang-v1_1.tar.bz2
-)
-.drafts/academy-env/bin/python scripts/academy/render.py
+uv pip install --python .drafts/academy-env/bin/python numpy pillow
+python3 -B scripts/academy/mini-mcp/build.py
+.drafts/academy-env/bin/python -B scripts/academy/csv-exercise.py
+node scripts/academy/capture.cjs
+node scripts/academy/capture.cjs --research
 ```
 
-旁白使用 [Kokoro 1.1 中文模型](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh)
-（Apache-2.0）在本机合成。模型、原始音频和帧保留在忽略的 `.drafts/` 中。
-`lessons.json` 按章节组织，每步是 `[镜头标识, 画面标题, 中文讲稿, 英文字幕]`。
-调整讲稿后重跑渲染；调整示例数据时同步检查页面练习、截图、字幕与答案。
+`lessons.json`、`research.json` 按章节组织，每步是 `[镜头标识, 画面标题, 中文讲稿, 英文字幕]`。
+使用 [Doubao Seed TTS 3.0](https://docs.volcengine.com/docs/doubao-voice/seed-tts-3-0-http-streaming?lang=zh)
+的 `multi_female_lingling_v3_uranus_bigtts`。只发送中文讲稿，不发送录制帧、文件或用户项目。
+整章连续合成，使用返回的字词时间戳在相邻镜头之间切换，不切开句中音频。
+
+**仅首次合成或修改讲稿时**，将 `API_KEY=…` 放在本机 `academy/tts-key.env`，勿提交。
+`--synthesize` 会对没有缓存的章节发起收费请求；默认只读取 `.drafts/doubao`，缺少缓存时直接停止。
+不要把 `.drafts/` 或 `academy/` 复制到站点的 `static/`。
+
+```bash
+# 仅生成指定课程；省略课程 ID 将处理全部课程。
+.drafts/academy-env/bin/python -B scripts/academy/render.py --synthesize start
+# 仅改画面、字幕时复用已有配音，不发出合成请求。
+.drafts/academy-env/bin/python -B scripts/academy/render.py start
+```
 
 ## 发布检查
 

@@ -1,68 +1,68 @@
 WEBVTT
 
-00:00:00.100 --> 00:00:07.700
-Does a higher overall recovery rate mean better
-results in every group? Ask three AI roles to
-review the data.
+00:00:00.100 --> 00:00:09.950
+One hospital leads overall but trails in both
+groups. How can that happen?
 
-00:00:08.000 --> 00:00:15.900
+00:00:10.250 --> 00:00:19.100
 Here are two fictional hospitals. Each fraction
 shows recoveries over total cases.
 
-00:00:16.200 --> 00:00:24.050
+00:00:19.400 --> 00:00:27.700
 Download the data or copy the prompt containing
 all four counts. No upload is required.
 
-00:00:24.350 --> 00:00:31.250
-Open a new Quick Chat and select Team. One model
-is enough for all three roles.
+00:00:28.000 --> 00:00:36.750
+Open a Quick Chat and choose Team. All three
+roles can use the same model.
 
-00:00:31.550 --> 00:00:38.300 line:18%
-Type @ in the composer and choose Student.
-Address just one role at a time.
+00:00:37.050 --> 00:00:43.200 line:18%
+Type @ and choose Student. Ask one role at a
+time.
 
-00:00:38.600 --> 00:00:47.000 line:38%
+00:00:43.500 --> 00:00:52.350 line:38%
 Send the counts and instructions together. Ask
 the Student to add the counts before calculating
 the overall rates.
 
-00:00:47.300 --> 00:00:55.850
+00:00:52.650 --> 00:01:01.750
 Each hospital treated 100 people. X had 85
 recoveries and Y had 55. Don’t draw a conclusion
 yet.
 
-00:00:56.150 --> 00:01:04.300
+00:01:02.050 --> 00:01:10.900
 X leads by 30 percentage points overall. Pause
 here and calculate mild and severe cases
 separately.
 
-00:01:04.600 --> 00:01:12.000 line:38%
-Wait for the turn to finish. Ask the Critic
-whether the overall lead holds in each group.
+00:01:11.200 --> 00:01:18.250 line:38%
+Wait for the reply, then ask the Critic whether
+the overall lead holds in each group.
 
-00:01:12.300 --> 00:01:20.250
+00:01:18.550 --> 00:01:26.550
 The Critic can remain silent during automatic
 review. A direct mention requests an explicit
 answer.
 
-00:01:20.550 --> 00:01:30.350
-Mild cases: 90% versus 100%. Severe cases: 40%
-versus 50%. Y leads in both groups.
+00:01:26.850 --> 00:01:36.600
+Look at the two columns. Y leads by ten
+percentage points for mild cases, and by ten for
+severe cases too.
 
-00:01:30.650 --> 00:01:37.950 line:38%
+00:01:36.900 --> 00:01:43.650 line:38%
 Ask the Supervisor to explain the reversal and
 identify the evidence that is still missing.
 
-00:01:38.250 --> 00:01:47.400
+00:01:43.950 --> 00:01:53.150
 Mild cases account for 90% at X but only 10% at
 Y. Overall rates alone cannot establish treatment
 effectiveness.
 
-00:01:47.700 --> 00:01:55.650
-Giving the two groups equal weight yields 65% for
-X and 75% for Y.
+00:01:53.450 --> 00:02:03.900
+Try giving the groups equal weight at both
+hospitals. X gets 65% and Y gets 75%.
 
-00:01:55.950 --> 00:02:05.250
+00:02:04.200 --> 00:02:13.500
 This is Simpson’s paradox. Before comparing
 outcomes, check the denominators and the makeup
 of each sample.

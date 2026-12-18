@@ -61,11 +61,13 @@ function HomepageHero(): ReactNode {
           <Link
             className={clsx("button button--primary button--lg", styles.heroCtaPrimary)}
             to="/academy"
+            title={translate({
+              id: "homepage.hero.cta.academy",
+              description: "Academy video lessons",
+              message: "视频教程",
+            })}
           >
-            <span aria-hidden="true">▶ </span>
-            <Translate id="homepage.hero.cta.academy" description="Academy video lessons">
-              视频教程
-            </Translate>
+            <span aria-hidden="true">▶ </span>Academy
           </Link>
           <Link
             className={clsx("button button--lg", styles.heroCtaSecondary)}

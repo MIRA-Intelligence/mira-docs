@@ -6,3 +6,5 @@ build
 .cursor/
 .drafts/
 .gstack/
+/academy/tts-key.env
+/academy/previews/

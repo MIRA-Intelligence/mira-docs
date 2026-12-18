@@ -1,4 +1,5 @@
 import media from "../../data/academy.json";
+import { researchLessons } from "./research";
 
 export type Translate = (zh: string, en: string) => string;
 
@@ -128,10 +129,11 @@ Make a table of mild, severe and overall recovery rates for each hospital. For t
     },
   ];
 
-  return lessons.map((lesson) => {
+  return [...lessons, ...researchLessons(t)].map((lesson) => {
     const video = media.find(({ id }) => id === lesson.id);
     if (!video) throw new Error(`Missing Academy video metadata: ${lesson.id}`);
-    return { ...lesson, ...video };
+    const materials = "materials" in lesson ? lesson.materials : [];
+    return { ...lesson, ...video, materials };
   });
 }
 

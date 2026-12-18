@@ -55,6 +55,11 @@ async function capture(browser) {
   }
   await fs.mkdir(out, { recursive:true })
   await init()
+  if (process.argv.includes('--research')) {
+    await require('./research.cjs')({page,show,find,button,area,composer,shot,type})
+    await fs.writeFile(`${out}/research.json`,JSON.stringify(frames,null,2))
+    return
+  }
   await show('account')
   await find('[aria-label*="30"] table').waitFor()
   await show('welcome')

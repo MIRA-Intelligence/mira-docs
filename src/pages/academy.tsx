@@ -92,6 +92,15 @@ function Practice({ lesson, t }: { lesson: Lesson; t: Translate }) {
             {t("下载演示数据（CSV）", "Download sample data (CSV)")}
           </a>
         )}
+        {lesson.materials.length > 0 && (
+          <div className={styles.materials}>
+            {lesson.materials.map(({name, file}) => (
+              <a className={styles.csv} href={`/academy-media/${file}`} download key={file}>
+                <Icon name="download" />{name}
+              </a>
+            ))}
+          </div>
+        )}
       </div>
       <div>
         <h2>{t("练习提示词", "Practice prompts")}</h2>
@@ -127,6 +136,16 @@ function Practice({ lesson, t }: { lesson: Lesson; t: Translate }) {
           </table>
         )}
         <p>{lesson.check}</p>
+        {lesson.id === "literature" && (
+          <div className={styles.resources}>
+            <a href="https://academic.oup.com/jrsssb/article/13/2/238/7026675">{t("出版社摘要", "Publisher summary")} ↗</a>
+            <a href="https://api.crossref.org/works/10.1111/j.2517-6161.1951.tb00088.x">Crossref ↗</a>
+          </div>
+        )}
+        {lesson.id === "csv" && (
+          <img className={styles.chart} src="/academy-media/practice/csv/rates.png" loading="lazy"
+            alt={t("总体 X 高，轻症、重症和等权假设下均为 Y 高", "X leads overall. Y leads for both subgroups and under equal weights.")} />
+        )}
       </div>
     </section>
   );
@@ -145,7 +164,7 @@ function Classroom({ lessons, lesson, en, t }: ClassroomProps) {
   const [chapterIndex, setChapterIndex] = useState(0);
   const [failed, setFailed] = useState(false);
   const isBrowser = useIsBrowser();
-  const base = `/academy-media/${lesson.id}`;
+  const asset = (ext: string) => `/academy-media/${lesson.id}.${ext}?v=${lesson.revision}`;
   const total = lessons.reduce((sum, item) => sum + item.duration, 0);
 
   useEffect(() => {
@@ -177,8 +196,8 @@ function Classroom({ lessons, lesson, en, t }: ClassroomProps) {
             controls
             playsInline
             preload="metadata"
-            poster={`${base}.jpg`}
-            src={`${base}.mp4`}
+            poster={asset("jpg")}
+            src={asset("mp4")}
             onLoadedMetadata={({ currentTarget }) => {
               if (pendingSeek.current !== null) {
                 currentTarget.currentTime = pendingSeek.current;
@@ -191,8 +210,8 @@ function Classroom({ lessons, lesson, en, t }: ClassroomProps) {
             }}
             onError={() => setFailed(true)}
           >
-            <track kind="captions" srcLang="zh" label="中文" src={`${base}.zh.vtt`} default={!en} />
-            <track kind="subtitles" srcLang="en" label="English" src={`${base}.en.vtt`} default={en} />
+            <track kind="captions" srcLang="zh" label="中文" src={asset("zh.vtt")} default={!en} />
+            <track kind="subtitles" srcLang="en" label="English" src={asset("en.vtt")} default={en} />
           </video>
         )}
       </div>
@@ -210,11 +229,11 @@ function Classroom({ lessons, lesson, en, t }: ClassroomProps) {
             </a>
           )}
           <Link to={lesson.guide}><Icon name="guide" />{t("图文教程", "Written guide")}</Link>
-          <a href={`${base}.mp4`} download><Icon name="download" />{t("下载 MP4", "Download MP4")}</a>
+          <a href={asset("mp4")} download><Icon name="download" />{t("下载 MP4", "Download MP4")}</a>
           <span>
             {t("字幕稿", "Captions")} (VTT)
-            <a href={`${base}.zh.vtt`} download lang="zh" aria-label="下载中文字幕稿 (VTT)">中文</a>
-            <a href={`${base}.en.vtt`} download lang="en" aria-label="English captions (VTT)">English</a>
+            <a href={asset("zh.vtt")} download lang="zh" aria-label="下载中文字幕稿 (VTT)">中文</a>
+            <a href={asset("en.vtt")} download lang="en" aria-label="English captions (VTT)">English</a>
           </span>
         </div>
       </div>
@@ -275,8 +294,8 @@ export default function Academy() {
     <Layout
       title={t("MIRA Academy · 视频课", "MIRA Academy · Video lessons")}
       description={t(
-        "跟着三节视频安装 MIRA、接入自己的模型，并用团队群聊复核一组虚构数据。",
-        "Learn to install MIRA, connect a model and review a fictional dataset in team chat with three hands-on video lessons.",
+        "从第一次对话到科研实践：跟着视频核对文献、分析数据、保护私密文件、完成报告并验证 MCP 工具。",
+        "Learn MIRA from your first chat to checking sources, analyzing data, using Vault, writing reports and testing MCP tools.",
       )}
     >
       <main className={styles.academy}>
@@ -284,7 +303,7 @@ export default function Academy() {
         <div className={styles.wrap}>
           <header className={styles.header}>
             <h1>MIRA <span>Academy</span></h1>
-            <span><Icon name="captions" />{t("中文 AI 旁白 · 中英字幕 · 演示数据", "AI narration in Mandarin · ZH / EN captions · Demo data")}</span>
+            <span><Icon name="captions" />{t("LingLing 中文 AI 旁白 · 中英字幕 · 演示数据", "LingLing AI narration · ZH / EN captions · Demo data")}</span>
           </header>
           <Classroom lessons={lessons} lesson={lesson} en={en} t={t} />
           <Practice key={`practice-${lesson.id}`} lesson={lesson} t={t} />

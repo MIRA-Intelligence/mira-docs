@@ -1,64 +1,59 @@
 WEBVTT
 
-00:00:00.100 --> 00:00:07.950
-Already have an API key? Connect your own
-provider using DeepSeek as an example.
+00:00:00.100 --> 00:00:05.900
+Already have an API key? Let's connect DeepSeek
+to Mira.
 
-00:00:08.250 --> 00:00:16.200 line:18%
-Choose Use my own API key on the welcome screen.
-You can also open Providers from the app.
+00:00:06.200 --> 00:00:12.450 line:18%
+On the welcome screen, choose Use my own API key.
 
-00:00:16.500 --> 00:00:23.550
-Click the four-square Providers icon. Never paste
-a key into chat.
+00:00:12.750 --> 00:00:18.700
+Already past the welcome screen? Click the four-
+square Providers icon.
 
-00:00:23.850 --> 00:00:29.650
-Select the provider that issued your key on the
-left. Check that the provider is enabled.
+00:00:19.000 --> 00:00:26.700
+Choose the provider that issued your key. Check
+that it is enabled on the right.
 
-00:00:29.950 --> 00:00:38.000
-Paste the key into the API Key field. This demo
-uses a dummy value. Keep real keys out of
-recordings.
+00:00:27.000 --> 00:00:33.950
+Paste the key here. Never send it in chat or
+include it in a screenshot.
 
-00:00:38.300 --> 00:00:47.500
-Keep the default base URL for the official
-service. For a compatible endpoint, use the URL
-from your provider.
+00:00:34.250 --> 00:00:43.650
+For the official service, keep the default. For a
+compatible service, enter its API base URL.
 
-00:00:47.800 --> 00:00:55.550 line:18%
-Test the connection for an existing provider.
-Save a newly created custom provider before
-testing.
+00:00:43.950 --> 00:00:53.000 line:18%
+Click Test connection. A new custom provider must
+be saved before you test it.
 
-00:00:55.850 --> 00:01:04.150
-Click Save at the top right. Testing can use
-draft values; fetching models uses saved
-settings.
+00:00:53.300 --> 00:00:59.100
+Once the test passes, click Save at the top
+right. Why is this extra step important?
 
-00:01:04.450 --> 00:01:12.250 line:18%
-Click Fetch from provider. This lists models
-without choosing the one you’ll use.
+00:00:59.400 --> 00:01:08.150 line:18%
+Fetching models uses your saved settings. Click
+Fetch from provider and look at the list on the
+right.
 
-00:01:12.550 --> 00:01:23.000 line:18%
+00:01:08.450 --> 00:01:18.500 line:18%
 Find a model you can use and click Add. If
 listing is unavailable, enter the exact model ID
 manually.
 
-00:01:23.300 --> 00:01:30.150 line:18%
-Click Set as primary in the model row. Check that
-the primary badge moves to your selection.
+00:01:18.800 --> 00:01:26.200 line:18%
+Adding the model is only the first step. Click
+Set as primary beside the model you want.
 
-00:01:30.450 --> 00:01:37.250
+00:01:26.500 --> 00:01:32.750
 Save once more. Adding a model to your list does
 not necessarily switch the current one.
 
-00:01:37.550 --> 00:01:45.100 line:38%
-Send a short test question in Quick Chat. A
-successful connection test does not guarantee
-inference access.
+00:01:33.050 --> 00:01:40.050 line:38%
+In a new Quick Chat ask: What is 17 plus 25?
+Reply with just the number.
 
-00:01:45.400 --> 00:01:55.700
-For a permission error, check your plan and model
-ID. If the key fails, verify that it belongs to
-this endpoint.
+00:01:40.350 --> 00:01:50.200
+The answer is 42. Listing a model does not
+guarantee inference access. Always try a real
+message.

@@ -1,0 +1,6 @@
+{
+  "name": "mae",
+  "python": "3.11",
+  "entry": "server.py",
+  "tool_timeout": 30
+}

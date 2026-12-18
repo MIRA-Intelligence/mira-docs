@@ -1,7 +1,7 @@
 [
   {
     "id": "start",
-    "duration": 117.3,
+    "duration": 124.6,
     "chapters": [
       {
         "start": 0.0,
@@ -9,20 +9,21 @@
         "en": "Choose the installer"
       },
       {
-        "start": 40.75,
+        "start": 43.25,
         "zh": "登录与选择主模型",
         "en": "Sign in and select a model"
       },
       {
-        "start": 86.05,
+        "start": 92.1,
         "zh": "验证第一条消息",
         "en": "Check your first reply"
       }
-    ]
+    ],
+    "revision": "c4e96634fe50"
   },
   {
     "id": "models",
-    "duration": 115.9,
+    "duration": 110.4,
     "chapters": [
       {
         "start": 0.0,
@@ -30,20 +31,21 @@
         "en": "Find your provider"
       },
       {
-        "start": 47.7,
+        "start": 43.85,
         "zh": "测试、保存和拉取",
         "en": "Test, save and fetch"
       },
       {
-        "start": 83.2,
+        "start": 78.7,
         "zh": "切换并验证",
         "en": "Switch and verify"
       }
-    ]
+    ],
+    "revision": "8eeae80ba70f"
   },
   {
     "id": "team",
-    "duration": 125.45,
+    "duration": 133.7,
     "chapters": [
       {
         "start": 0.0,
@@ -51,20 +53,131 @@
         "en": "Set up the exercise"
       },
       {
-        "start": 38.5,
+        "start": 43.4,
         "zh": "让执行者计算",
         "en": "Ask the Student to calculate"
       },
       {
-        "start": 64.5,
+        "start": 71.1,
         "zh": "让评审员检查结论",
         "en": "Ask the Critic to check the claim"
       },
       {
-        "start": 90.55,
+        "start": 96.8,
         "zh": "解释差异与下一步",
         "en": "Explain the reversal"
       }
-    ]
+    ],
+    "revision": "526f17e79462"
+  },
+  {
+    "id": "literature",
+    "duration": 91.5,
+    "chapters": [
+      {
+        "start": 0.0,
+        "zh": "选技能，提一个可核对的问题",
+        "en": "Choose a skill and a claim"
+      },
+      {
+        "start": 39.5,
+        "zh": "核对题名、页码和年份",
+        "en": "Verify the citation"
+      },
+      {
+        "start": 71.8,
+        "zh": "写下证据边界",
+        "en": "Record what you could verify"
+      }
+    ],
+    "revision": "47d28295a745"
+  },
+  {
+    "id": "csv",
+    "duration": 98.2,
+    "chapters": [
+      {
+        "start": 0.0,
+        "zh": "下载并核对四行数据",
+        "en": "Check the four input rows"
+      },
+      {
+        "start": 31.3,
+        "zh": "分清总体和等权平均",
+        "en": "Compare pooled and equal weights"
+      },
+      {
+        "start": 63.15,
+        "zh": "画图并检查交付文件",
+        "en": "Plot and check the files"
+      }
+    ],
+    "revision": "3fcb39b7b860"
+  },
+  {
+    "id": "vault",
+    "duration": 95.6,
+    "chapters": [
+      {
+        "start": 0.0,
+        "zh": "先看模型会收到什么",
+        "en": "Check the model boundary"
+      },
+      {
+        "start": 40.3,
+        "zh": "用虚构笔记试一次",
+        "en": "Practice with a fictional note"
+      },
+      {
+        "start": 72.15,
+        "zh": "检查工具外发和发送记录",
+        "en": "Review outbound requests"
+      }
+    ],
+    "revision": "9c2748de05ea"
+  },
+  {
+    "id": "project",
+    "duration": 110.35,
+    "chapters": [
+      {
+        "start": 0.0,
+        "zh": "从对话创建项目",
+        "en": "Turn a chat into a project"
+      },
+      {
+        "start": 31.1,
+        "zh": "手动确认执行范围",
+        "en": "Review scope manually"
+      },
+      {
+        "start": 73.25,
+        "zh": "选候选并导出报告",
+        "en": "Choose evidence and export"
+      }
+    ],
+    "revision": "702d00dcc920"
+  },
+  {
+    "id": "paper2mcp",
+    "duration": 116.45,
+    "chapters": [
+      {
+        "start": 0.0,
+        "zh": "区分源码和参考包",
+        "en": "Source versus reference bundle"
+      },
+      {
+        "start": 31.5,
+        "zh": "用 Paper2MCP 封装",
+        "en": "Wrap the source with Paper2MCP"
+      },
+      {
+        "start": 66.0,
+        "zh": "安装并对照工具结果",
+        "en": "Install and verify the result"
+      }
+    ],
+    "revision": "c2f53e84d901"
   }
 ]

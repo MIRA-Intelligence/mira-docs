@@ -1,0 +1,43 @@
+WEBVTT
+
+00:00:00.100 --> 00:00:09.300
+Use a fictional note, not a private file. Let's
+check where the information can go.
+
+00:00:09.600 --> 00:00:20.400
+Select the shield by the model. Check training
+and retention separately.
+
+00:00:20.700 --> 00:00:30.600
+No training does not mean no retention. Even in a
+private session, a remote model receives the
+conversation and excerpts.
+
+00:00:30.900 --> 00:00:40.100
+For restricted data, verify that both the model
+and tools run in an approved environment. Private
+mode alone is not enough.
+
+00:00:40.400 --> 00:00:51.650
+Open Settings, then Vault. Use the default folder
+or add a practice folder on the engine machine.
+
+00:00:51.950 --> 00:01:01.850 line:18%
+Place the sample note in Vault. Open a new Quick
+Chat, click the speech bubble, read the warning
+and choose Make private.
+
+00:01:02.150 --> 00:01:11.950 line:38%
+Look for the shield before asking Mira to read
+the note with Vault. This session cannot switch
+back to ordinary mode.
+
+00:01:12.250 --> 00:01:23.550 line:18%
+If prompted, check the tool, recipient and
+content. For this note-only exercise, decline an
+unnecessary search.
+
+00:01:23.850 --> 00:01:35.400
+Open the send log. Review model and tool requests
+separately. Denying a tool call cannot recall a
+previous model request.

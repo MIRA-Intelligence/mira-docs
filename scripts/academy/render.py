@@ -1,11 +1,13 @@
 """Build Academy video, chapter metadata, poster and captions from one timeline."""
 
+import argparse
 import csv
 import hashlib
 import json
 import math
 import os
 from pathlib import Path
+import re
 import subprocess
 import textwrap
 import wave
@@ -14,19 +16,43 @@ from functools import lru_cache
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from doubao import synthesize
+
 ROOT = Path(__file__).resolve().parents[2]
 TMP = ROOT / ".drafts"
 FRAMES = TMP / "academy-frames"
 SHOTS = json.loads((FRAMES / "frames.json").read_text())
+if (FRAMES / "research.json").exists():
+    SHOTS.update(json.loads((FRAMES / "research.json").read_text()))
 MEDIA = ROOT / "static/academy-media"
-MODEL = TMP / "kokoro-int8-multi-lang-v1_1"
+for key, filename in {
+    "termsCard": "v060/terms.png",
+    "projectName": "current/create-project.png",
+    "report": "current/delivery-launch.png",
+    "mcpHub": "v060/mcp.png",
+}.items():
+    SHOTS[key] = {"files": [ROOT / "static/img" / filename], "targets": [None]}
+SHOTS["ratesChart"] = {"files": [MEDIA / "practice/csv/rates.png"], "targets": [None]}
 FONT = os.getenv("ACADEMY_FONT", "/System/Library/Fonts/Hiragino Sans GB.ttc")
 FPS, RATE = 20, 24000
 W, H = 1280, 720
 INK, MUTED, BLUE = "#162340", "#455677", "#4744cc"
 WHITE = "#ffffff"
-ACCENTS = ["#5244ce", "#1751ab", "#08726a"]
-LESSONS = json.loads(Path(__file__).with_name("lessons.json").read_text())
+ACCENTS = [
+    "#5244ce",
+    "#1751ab",
+    "#08726a",
+    "#953d79",
+    "#056883",
+    "#096347",
+    "#a44819",
+    "#5c46ae",
+]
+LESSONS = [
+    lesson
+    for filename in ("lessons.json", "research.json")
+    for lesson in json.loads(Path(__file__).with_name(filename).read_text())
+]
 
 
 @lru_cache
@@ -39,39 +65,66 @@ def text(d, x, y, label, size, color=INK, bold=False, anchor="lm"):
     d.text((x, y), label, font=f, fill=color, anchor=anchor)
 
 
-@lru_cache
-def narrator():
-    import sherpa_onnx as so
+def spoken(s):
+    return re.sub(r"[\W_]", "", s).casefold()
 
-    kokoro = so.OfflineTtsKokoroModelConfig(
-        model=str(next(MODEL.glob("*.onnx"))),
-        tokens=str(MODEL / "tokens.txt"),
-        voices=str(MODEL / "voices.bin"),
-        lexicon=f"{MODEL}/lexicon-us-en.txt,{MODEL}/lexicon-zh.txt",
+
+def chapter_audio(steps, allow_paid):
+    """Keep the uninterrupted performance. Place cuts in the gaps between words."""
+    script = "\n".join(step[2] for step in steps)
+    path = synthesize(script, chapter=True, allow_paid=allow_paid)
+    events = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
+    raw = subprocess.check_output(
+        [
+            "ffmpeg",
+            "-nostdin",
+            "-v",
+            "error",
+            "-xerror",
+            "-i",
+            str(path),
+            "-ac",
+            "1",
+            "-ar",
+            str(RATE),
+            "-f",
+            "f32le",
+            "pipe:1",
+        ]
     )
-    return so.OfflineTts(
-        so.OfflineTtsConfig(
-            model=so.OfflineTtsModelConfig(kokoro=kokoro, num_threads=4),
-            max_num_sentences=1,
+    samples = np.frombuffer(raw, dtype="<f4")
+    if not np.isfinite(samples).all() or not np.any(np.abs(samples) > 0.01):
+        raise ValueError(f"Invalid audio in {path.name}")
+    # Match the original input, including terms which TTS may normalize in words.
+    combined = ""
+    spans = {}
+    for event in events:
+        if not spoken(event["text"]):
+            continue
+        words = event["words"]
+        if not words:
+            raise ValueError(f"No word timings in {path.name}")
+        spans[len(combined)] = (words[0]["startTime"], words[-1]["endTime"])
+        combined += spoken(event["text"])
+    if combined != spoken(script):
+        raise ValueError(
+            f"Transcript did not match {path.name}; inspect cached alignment"
         )
-    )
-
-
-def speak(line):
-    # Spell out labels that otherwise interrupt Mandarin pronunciation.
-    line = line.replace("Bundle", "bundle").replace("Windows", "windows")
-    sid = int(os.getenv("ACADEMY_SPEAKER", "3"))
-    cache = TMP / f"speech-{sid}-{hashlib.sha256(line.encode()).hexdigest()[:16]}.npy"
-    if cache.exists():
-        return np.load(cache)
-    audio = narrator().generate(line, sid=sid, speed=1.02)
-    x = np.array(audio.samples, dtype=np.float32)
-    assert audio.sample_rate == RATE and np.isfinite(x).all() and x.size > RATE
-    signal = np.flatnonzero(np.abs(x) > 0.006)
-    x = x[max(0, signal[0] - 1200) : signal[-1] + 2400]
-    x = x * (0.78 / np.max(np.abs(x)))
-    np.save(cache, x)
-    return x
+    total = math.ceil(len(samples) * FPS / RATE)
+    cuts = [0]
+    offset = 0
+    for step in steps[:-1]:
+        offset += len(spoken(step[2]))
+        if offset not in spans:
+            raise ValueError(f"Missing scene boundary after {step[0]} in {path.name}")
+        before = spans[max(n for n in spans if n < offset)][1]
+        after = spans[offset][0]
+        cuts.append(round((before + after) * FPS / 2))
+    cuts.append(total)
+    counts = np.diff(cuts).tolist()
+    if min(counts) < FPS or max(end for _, end in spans.values()) > total / FPS + 0.3:
+        raise ValueError(f"Out-of-range timestamps in {path.name}")
+    return np.pad(samples, (0, total * RATE // FPS - len(samples))), counts
 
 
 def timestamp(frames):
@@ -97,23 +150,15 @@ def wrap(line, language):
     return line[:split] + "\n" + line[split:]
 
 
-def timeline(lesson):
+def timeline(lesson, allow_paid=False):
     cursor, chapters, scenes, sound = 0, [], [], []
     cues = {lang: ["WEBVTT\n"] for lang in ["zh", "en"]}
     for chapter in lesson["chapters"]:
         chapters.append(dict(start=cursor / FPS, zh=chapter["zh"], en=chapter["en"]))
-        for scene, title, zh, en in chapter["steps"]:
-            samples = speak(zh)
-            count = max(4 * FPS, math.ceil((len(samples) / RATE + 0.9) * FPS))
-            print(
-                lesson["id"],
-                scene,
-                f"{len(samples) / RATE:.2f}s / {count / FPS:.2f}s",
-                flush=True,
-            )
-            padded = np.zeros(count * RATE // FPS, dtype=np.float32)
-            padded[RATE // 4 : RATE // 4 + len(samples)] = samples
-            sound.append(padded)
+        audio, counts = chapter_audio(chapter["steps"], allow_paid)
+        sound.append(audio)
+        print(lesson["id"], chapter["zh"], "seconds:", sum(counts) / FPS, flush=True)
+        for (scene, title, zh, en), count in zip(chapter["steps"], counts, strict=True):
             scenes.append((scene, title, count))
             caption = (
                 zh.replace("米拉智能服务", "Mira AI")
@@ -123,9 +168,41 @@ def timeline(lesson):
             # Native controls can push bottom captions over the composer or
             # the highlighted button. Use the free area above those controls.
             placement = ""
-            if scene in {"chat", "type", "send", "askModel", "student", "critic", "supervisor"}:
+            if scene in {
+                "chat",
+                "type",
+                "send",
+                "askModel",
+                "student",
+                "critic",
+                "supervisor",
+                "litPrompt",
+                "litCheck",
+                "csvPrompt",
+                "csvCompute",
+                "csvPlot",
+                "vaultPrompt",
+                "paperPrompt",
+            }:
                 placement = " line:38%"
-            elif scene in {"own", "switch", "test", "fetch", "primary", "mention", "add"}:
+            elif scene in {
+                "own",
+                "switch",
+                "test",
+                "fetch",
+                "primary",
+                "mention",
+                "add",
+                "searchSkill",
+                "paperSkill",
+                "vaultChat",
+                "vaultOutbound",
+                "maeRead",
+                "maeInspect",
+                "maeCall",
+                "deliveryCard",
+                "budget",
+            }:
                 placement = " line:18%"
             for lang, line in [("zh", caption), ("en", en)]:
                 cues[lang].append(
@@ -137,7 +214,9 @@ def timeline(lesson):
         (MEDIA / f"{name}.{lang}.vtt").write_text("\n".join(lines), encoding="utf-8")
     with wave.open(str(TMP / f"{name}.wav"), "wb") as f:
         f.setparams((1, 2, RATE, 0, "NONE", ""))
-        f.writeframes((np.concatenate(sound) * 32767).astype("<i2").tobytes())
+        f.writeframes(
+            (np.clip(np.concatenate(sound), -1, 1) * 32767).astype("<i2").tobytes()
+        )
     return scenes, dict(id=name, duration=cursor / FPS, chapters=chapters)
 
 
@@ -153,7 +232,16 @@ def background():
 def cover(lesson, number, shift=0):
     image = Image.new("RGB", (W, H), "#111932")
     d = ImageDraw.Draw(image)
-    color = ["#afadff", "#8acaff", "#69e4d1"][number - 1]
+    color = [
+        "#afadff",
+        "#8acaff",
+        "#69e4d1",
+        "#ffaddd",
+        "#84dff1",
+        "#78eeb4",
+        "#ffc586",
+        "#c1afff",
+    ][number - 1]
     for r in range(130, 580, 54):
         d.ellipse((1105 - r, 265 - r, 1105 + r, 265 + r), outline="#2e3b60", width=2)
     for i in range(3):
@@ -161,8 +249,9 @@ def cover(lesson, number, shift=0):
         x, y = 1105 + math.cos(a) * r, 265 + math.sin(a) * r
         d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=color)
     text(d, 76, 80, "MIRA  /  ACADEMY", 29, WHITE, True)
-    text(d, 76, 222, f"实操课    {number:02d}    /    03", 27, color, True)
-    text(d, 72, 325, lesson["title"], 71, WHITE, True)
+    text(d, 76, 222, f"实操课    {number:02d}    /    中文 AI 旁白", 27, color, True)
+    size = min(71, int(800 / len(lesson["title"])))
+    text(d, 72, 325, lesson["title"], size, WHITE, True)
     text(d, 78, 428, lesson["subtitle"], 34, "#d0d9f6")
     d.rounded_rectangle((78, 502, 277, 551), 24, fill="#283654")
     text(d, 177, 526, "MIRA   0.6.0", 22, WHITE, True, "mm")
@@ -178,6 +267,33 @@ with (MEDIA / "hospitals.csv").open() as f:
 
 
 def infographic(d, scene, color):
+    if scene in CARDS:
+        rows = CARDS[scene]
+        for i, (label, value) in enumerate(rows):
+            # Keep identifiers and results above the native captions and controls.
+            y = 134 + i * (340 // len(rows))
+            height = 340 // len(rows) - 12
+            d.rounded_rectangle(
+                (60, y, 1220, y + height), 18, fill=WHITE, outline="#d0d9ed", width=2
+            )
+            text(d, 95, y + height // 2, label, 25, color, True)
+            size = 32
+            while d.textlength(value, font=font(size, True)) > 850:
+                size -= 1
+            text(d, 329, y + height // 2, value, size, INK, True)
+        return
+    if scene not in {
+        "download",
+        "mac",
+        "windows",
+        "data",
+        "data2",
+        "weighted",
+        "totals",
+        "strata",
+        "end",
+    }:
+        raise ValueError(f"Missing capture for {scene}; run capture.cjs --research")
     if scene in ("download", "mac", "windows"):
         for i, (key, platform, file, hint) in enumerate(
             [
@@ -262,6 +378,72 @@ def infographic(d, scene, color):
     text(d, 640, 548, footer[scene], 26, color, True, "mm")
 
 
+CARDS = {
+    "citation": [
+        ("题名", "The Interpretation of Interaction in Contingency Tables"),
+        ("作者", "E. H. Simpson"),
+        ("期刊", "JRSS Series B   ·   13 (2)   ·   238–241"),
+        ("DOI", "10.1111/j.2517-6161.1951.tb00088.x"),
+    ],
+    "dates": [
+        ("纸刊", "1951 年 7 月   ·   第 13 卷，第 2 期"),
+        ("在线发布", "2018 年 12 月 5 日"),
+        ("引用", "Simpson (1951)"),
+    ],
+    "evidence": [
+        ("待核说法", "二阶交互作用为零，就能分别检验三个边际表？"),
+        ("出版社摘要", "仅凭这个条件还不够。"),
+        ("核对边界", "Summary 已核对，未核对正文推导。"),
+    ],
+    "limits": [
+        ("01   标识", "用 DOI 对照出版社和 Crossref"),
+        ("02   证据位置", "明确区分书目、摘要和正文"),
+        ("03   未核实", "写下尚缺的证据，不猜页码或原始数据"),
+    ],
+    "rawData": [
+        (f"{k}  ·  {s}", f"recovered   {m:>2}                    total   {n:>2}")
+        for (k, s), (m, n) in COUNTS.items()
+    ],
+    "csvMath": [
+        ("医院 X", "轻症 81 / 90     ·     重症 4 / 10"),
+        ("合并人数", "(81 + 4) / (90 + 10) = 85%"),
+        ("医院 Y", "(10 + 45) / (10 + 90) = 55%"),
+    ],
+    "csvFiles": [
+        ("输入", "hospitals.csv    ·    4 行虚构数据"),
+        ("表格", "rates.csv    ·    总体 85% / 55%"),
+        ("图表", "rates.png    ·    等权假设 65% / 75%"),
+    ],
+    "vaultBoundary": [
+        ("模型", "确认模型服务位于获准的环境"),
+        ("工具", "确认接收方、内容和附件"),
+        ("文件", "用虚构笔记先练习，避免使用真实隐私资料"),
+    ],
+    "reportCheck": [
+        ("01   打开报告", "result/exports/experiment_report.md"),
+        ("02   核对数字", "所选实验、指标、单位和输入是否一致？"),
+        ("03   核对结论", "已有证据能支持什么？还缺哪些验证？"),
+    ],
+    "twoZips": [
+        ("练习源码", "mae-source.zip   →   阅读方法，尝试封装"),
+        ("手写参考包", "mae-mcp.zip   →   直接检查和安装"),
+        ("版本与授权", "教学示例 1.0.0   ·   MIT   ·   非真实论文"),
+    ],
+    "maeMath": [
+        ("实测（分钟）", "10             20             30"),
+        ("预测（分钟）", "12             19             33"),
+        ("绝对误差", "  2                1                3"),
+        ("平均绝对误差", "(2 + 1 + 3) / 3 = 2 分钟"),
+    ],
+    "maeProof": [
+        ("手算", "2 分钟"),
+        ("原函数", "mae.py   →   2.0"),
+        ("参考工具实测", "stdio   →   mae   →   2.0"),
+        ("结论", "仅核对这组输入，不代表真实论文已复现"),
+    ],
+}
+
+
 def frame_base(scene, title, number, step, total, shot):
     img = background().copy()
     d = ImageDraw.Draw(img)
@@ -273,9 +455,10 @@ def frame_base(scene, title, number, step, total, shot):
     target = None
     if shot:
         src = Image.open(FRAMES / shot[0]).convert("RGB")
-        scale = min(1176 / src.width, 456 / src.height, 1)
+        chart = scene == "ratesChart"
+        scale = min(1176 / src.width, (351 if chart else 456) / src.height, 1)
         w, h = round(src.width * scale), round(src.height * scale)
-        left, top = (W - w) // 2, 354 - h // 2
+        left, top = (W - w) // 2, (304 if chart else 354) - h // 2
         d.rounded_rectangle(
             (left - 2, top - 2, left + w + 2, top + h + 2), 16, fill="#ced7ec"
         )
@@ -409,12 +592,29 @@ def render(lesson, number, scenes):
 
 
 if __name__ == "__main__":
-    media = []
-    for number, lesson in enumerate(LESSONS, 1):
-        scenes, metadata = timeline(lesson)
-        media.append(metadata)
-        render(lesson, number, scenes)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--synthesize",
+        action="store_true",
+        help="Pay for uncached chapters with Doubao LingLing",
+    )
+    parser.add_argument("ids", nargs="*", help="Limit rendering to these lesson IDs")
+    args = parser.parse_args()
+    if set(args.ids) - {item["id"] for item in LESSONS}:
+        parser.error("Unknown lesson ID")
     data = ROOT / "src/data/academy.json"
+    existing = json.loads(data.read_text()) if data.exists() else []
+    by_id = {item["id"]: item for item in existing}
+    for number, lesson in enumerate(LESSONS, 1):
+        if args.ids and lesson["id"] not in args.ids:
+            continue
+        scenes, metadata = timeline(lesson, args.synthesize)
+        render(lesson, number, scenes)
+        metadata["revision"] = hashlib.sha256(
+            (MEDIA / f"{lesson['id']}.mp4").read_bytes()
+        ).hexdigest()[:12]
+        by_id[lesson["id"]] = metadata
+    media = [by_id[item["id"]] for item in LESSONS if item["id"] in by_id]
     data.parent.mkdir(exist_ok=True)
     data.write_text(
         json.dumps(media, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
